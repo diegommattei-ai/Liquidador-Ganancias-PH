@@ -1,11 +1,12 @@
 // js/firebase-config.js
 const firebaseConfig = {
-  apiKey: "AIzaSyCFsZdfYusz-aHvGyWNwKHBYtz6IUpgq4A",
-  authDomain: "retengan830.firebaseapp.com",
-  projectId: "retengan830",
-  storageBucket: "retengan830.firebasestorage.app",
-  messagingSenderId: "5489480108",
-  appId: "1:5489480108:web:5e816957e2292d0c96aa09"
+    apiKey: "AIzaSyAdunIUrX_vywRVoo6yoGKZYh4U0LMOtT0",
+    authDomain: "liquidador-ganancias-ph.firebaseapp.com",
+    projectId: "liquidador-ganancias-ph",
+    storageBucket: "liquidador-ganancias-ph.firebasestorage.app",
+    messagingSenderId: "746394613587",
+    appId: "1:746394613587:web:acac6c14256d142a1f93a6",
+    measurementId: "G-KW25ZLLVF4"
 };
 
 // Inicializar Firebase solo si no existe ya
