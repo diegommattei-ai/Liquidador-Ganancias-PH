@@ -1,0 +1,11 @@
+# Archivos basura de Python y compilación
+__pycache__/
+build/
+*.spec
+
+# Archivos de configuración locales y seguridad
+claves_locales.json
+
+# (Opcional) Si en el futuro usás entornos virtuales
+venv/
+env/

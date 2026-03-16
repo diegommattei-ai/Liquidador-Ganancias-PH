@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetenGan 830 - Cloud</title>
+
+    <meta name="theme-color" content="#0d47a1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RetenGan 830">
+
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="apple-touch-icon" href="logo.jpg">
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.6.1/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.6.1/firebase-firestore-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.6.1/firebase-auth-compat.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* --- ESTILOS DE LAYOUT (GEOMETRÍA MIXTA) --- */
+        .app-header,
+        .tabs {
+            max-width: 1100px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .view {
+            max-width: 98% !important;
+            width: 98% !important;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .view .card {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Estilos para el Desplegable */
+        .custom-select-wrapper {
+            position: relative;
+            user-select: none;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            color: #333;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .custom-select-trigger:after {
+            content: '▼';
+            position: absolute;
+            right: 10px;
+            top: 12px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .custom-options {
+            position: absolute;
+            display: none;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #999;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .custom-options.open {
+            display: block;
+        }
+
+        .custom-search-box {
+            padding: 5px;
+            background: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .custom-search-box input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .option-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .custom-option {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        .custom-option:hover {
+            background-color: #e3f2fd;
+        }
+
+        .custom-option.selected {
+            background-color: #bbdefb;
+            font-weight: bold;
+        }
+
+        /* --- TABLA RESPONSIVE --- */
+        #pendingInvoicesTable {
+            table-layout: fixed;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #pendingInvoicesTable th,
+        #pendingInvoicesTable td {
+            padding: 8px 4px;
+            font-size: 0.85rem;
+            vertical-align: middle;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #pendingInvoicesTable th:nth-child(1) {
+            width: 7%;
+        }
+
+        #pendingInvoicesTable th:nth-child(2) {
+            width: 22%;
+            white-space: normal;
+            line-height: 1.1;
+        }
+
+        #pendingInvoicesTable th:nth-child(3) {
+            width: 8%;
+        }
+
+        #pendingInvoicesTable th:nth-child(4) {
+            width: 4%;
+        }
+
+        #pendingInvoicesTable th:nth-child(5) {
+            width: 14%;
+        }
+
+        #pendingInvoicesTable th:nth-child(6) {
+            width: 9%;
+            text-align: right;
+        }
+
+        #pendingInvoicesTable th:nth-child(7) {
+            width: 9%;
+            text-align: right;
+        }
+
+        #pendingInvoicesTable th:nth-child(8) {
+            width: 10%;
+            text-align: right;
+            padding-right: 15px !important;
+        }
+
+        #pendingInvoicesTable th:nth-child(9),
+        #pendingInvoicesTable td:nth-child(9) {
+            width: 17%;
+            text-align: center;
+            overflow: visible !important;
+            display: flex !important;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            height: 100%;
+            border-bottom: 1px solid #eee;
+        }
+
+        #pendingInvoicesTable td:nth-child(6),
+        #pendingInvoicesTable td:nth-child(7),
+        #pendingInvoicesTable td:nth-child(8) {
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+
+            #pendingInvoicesTable th:nth-child(3),
+            #pendingInvoicesTable td:nth-child(3),
+            #pendingInvoicesTable th:nth-child(4),
+            #pendingInvoicesTable td:nth-child(4),
+            #pendingInvoicesTable th:nth-child(6),
+            #pendingInvoicesTable td:nth-child(6) {
+                display: none;
+            }
+
+            #pendingInvoicesTable th:nth-child(1) {
+                width: 15%;
+            }
+
+            #pendingInvoicesTable th:nth-child(2) {
+                width: auto;
+                white-space: normal;
+            }
+
+            #pendingInvoicesTable th:nth-child(5) {
+                width: 20%;
+            }
+
+            #pendingInvoicesTable th:nth-child(7) {
+                width: 20%;
+            }
+
+            #pendingInvoicesTable th:nth-child(8) {
+                width: 20%;
+                padding-right: 5px !important;
+            }
+
+            #pendingInvoicesTable th:nth-child(9) {
+                width: 15%;
+                display: flex;
+                gap: 5px;
+            }
+        }
+
+        /* --- ESTILOS DE LA GRILLA DE CÁLCULO (SIMULACIÓN) --- */
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .sim-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Resizer */
+        .resizer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            cursor: col-resize;
+            user-select: none;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .resizer:hover,
+        .resizing {
+            background-color: #0d47a1;
+            width: 7px;
+        }
+
+        #pendingInvoicesTable th {
+            position: relative;
+        }
+
+        /* Asegurar Checkbox Propuesta */
+        #proposalTable th:first-child,
+        #proposalTable td:first-child {
+            text-align: center;
+            vertical-align: middle;
+            width: 40px !important;
+            min-width: 40px;
+        }
+
+        /* --- ESTILOS BUSCADOR MANUAL --- */
+        mark.manual-highlight {
+            background-color: #fff59d;
+            color: black;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        mark.manual-highlight.active {
+            background-color: #ffb300;
+            font-weight: bold;
+            box-shadow: 0 0 5px rgba(255, 152, 0, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="authScreen">
+        <img src="logo.jpg"
+            style="width: 80px; border-radius: 10px; margin-bottom: 20px; border: 2px solid rgba(255,255,255,0.3);">
+        <h1>RetenGan 830</h1>
+        <p style="opacity: 0.8; margin-bottom: 30px;">Sistema Cloud de Retenciones y Pagos</p>
+        <button class="google-btn" id="btnLogin">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20"> Iniciar con Google
+        </button>
+        <p style="margin-top: 25px; font-size: 0.85rem;">
+            <a href="javascript:void(0)" onclick="showTermsReadOnly()"
+                style="color: rgba(255,255,255,0.8); text-decoration: underline; cursor: pointer;">📜 Leer Términos y
+                Condiciones</a>
+        </p>
+    </div>
+
+    <div class="app-header" id="mainHeader" style="display:none;">
+        <a href="https://cymaplicaciones.com" target="_blank" class="logo-area">
+            <img src="logo.jpg" class="logo-img" alt="Logo">
+            <div class="app-info">
+                <span class="app-name">RetenGan 830</span>
+                <span class="app-sub" id="headerCompanyName">Seleccione Empresa...</span>
+            </div>
+        </a>
+        <div class="user-badge" onclick="openModal('modalUserOptions')">
+            <div class="user-email" id="dispUserEmail">...</div>
+            <div class="status-badge free" id="planBadge">GRATIS</div>
+        </div>
+    </div>
+
+    <div id="systemMessagesArea" style="
+        display: none; 
+        max-width: 1100px; 
+        margin: 15px auto; 
+        padding: 0 10px;
+    "></div>
+
+    <div class="tabs" id="mainTabs" style="display:none;">
+        <div class="tab active" onclick="switchTab('home')">👤 Contribuyentes</div>
+        <div class="tab" onclick="switchTab('rentas')">💰 Rentas</div>
+        <div class="tab" onclick="switchTab('deducciones')">📉 Deducciones</div>
+        <div class="tab" onclick="switchTab('patrimonio')">🏠 Patrimonio</div>
+        <div class="tab" onclick="switchTab('justificacion')">⚖️ Justificación Pat.</div>
+        <div class="tab" onclick="switchTab('liquidacion')">📊 Liquidación</div>
+        <div class="tab" onclick="switchTab('manual')" style="color:#0d47a1;">📘 Manual</div>
+        <li class="tab" onclick="openSupportModal()">🆘 Soporte</li>
+        <div class="tab" id="tabAdmin" style="display:none; color:red;" onclick="switchTab('admin')">🔒 Admin</div>
+    </div>
+
+    <div id="view-home" class="view">
+        <div class="company-selector">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Contribuyente Activo:</strong>
+                <button class="btn btn-sm btn-sec" style="width:auto;" onclick="openEditCompanyModal()">✏️ Editar Datos</button>
+            </div>
+            <select id="companySelect" onchange="changeCompany(this.value)" style="width: 100%; margin:10px 0;">
+                <option value="">Cargando contribuyentes...</option>
+            </select>
+            
+            <div style="background:#e3f2fd; padding:10px; border-radius:5px; margin-bottom:10px; border:1px solid #90caf9;">
+                <label style="color:#0d47a1; font-weight:bold; margin-bottom:5px; display:block;">Período Fiscal a Liquidar:</label>
+                <select id="fiscalYearSelect" style="width:100%; margin:0; font-weight:bold;">
+                    <option value="2024">Año Fiscal 2024</option>
+                    <option value="2025">Año Fiscal 2025</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 15px;">
+            <button class="btn btn-primary" style="flex:1" onclick="openModal('modalNewCompany')">+ Nuevo Contribuyente</button>
+            <button class="btn btn-danger" style="flex:1" onclick="deleteCurrentCompany()">🗑️ Eliminar</button>
+        </div>
+    </div>
+
+    <div id="view-rentas" class="view" style="display:none;">
+        <div class="card">
+            <h3 style="color:#2e7d32;">💰 Carga de Rentas</h3>
+            <p>Aquí irá el módulo para cargar Rentas de 1ra, 2da, 3ra y 4ta categoría.</p>
+        </div>
+    </div>
+
+    <div id="view-deducciones" class="view" style="display:none;">
+        <div class="card">
+            <h3 style="color:#d32f2f;">📉 Deducciones Generales y Personales</h3>
+            <p>Aquí irá el módulo para cargar topes, donaciones, cuotas médicas y cargas de familia.</p>
+        </div>
+    </div>
+
+    <div id="view-patrimonio" class="view" style="display:none;">
+        <div class="card">
+            <h3 style="color:#f57c00;">🏠 Patrimonio al Inicio y al Cierre</h3>
+            <p>Aquí irá la carga de bienes en el país y en el exterior.</p>
+        </div>
+    </div>
+
+    <div id="view-justificacion" class="view" style="display:none;">
+        <div class="card">
+            <h3 style="color:#1976d2;">⚖️ Cuadro de Justificación Patrimonial</h3>
+            <p>Aquí irá la conciliación entre columnas (Columna 1 y Columna 2).</p>
+        </div>
+    </div>
+
+    <div id="view-liquidacion" class="view" style="display:none;">
+        <div class="card">
+            <h3 style="color:#00796b;">📊 Determinación del Impuesto y Saldo</h3>
+            <p>Aquí irá el resumen final, la aplicación de la escala del Art. 94 y la determinación del saldo a ingresar o a favor.</p>
+        </div>
+    </div>
+
+    <div id="view-suppliers" class="view">
+        <div class="card">
+            <h3>Base de Proveedores</h3>
+            <div style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:10px;">
+                <div class="row-inputs">
+                    <input id="supFilterText" placeholder="🔍 Buscar por Nombre o CUIT..."
+                        onkeyup="filterSuppliersUI()">
+                    <input type="date" id="supFilterDate" onchange="filterSuppliersUI()" style="margin-bottom:0;"
+                        title="Filtrar por Fecha de Alta">
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;">
+                    <button class="btn btn-sm btn-sec" onclick="setSupFilter('all')">Todos</button>
+                    <button class="btn btn-sm btn-success" onclick="setSupFilter('complete')"
+                        style="background:#2e7d32; border:none; color:white;">✓ Cumplidos</button>
+                    <button class="btn btn-sm btn-info" onclick="setSupFilter('pending_sicore')"
+                        style="background:#0288d1; border:none; color:white;"
+                        title="Proveedores listos que aún no se enviaron al SICORE">⏳ Pendientes SICORE</button>
+                    <button class="btn btn-sm btn-danger" onclick="setSupFilter('incomplete_address')">Falta
+                        Domicilio</button>
+                    <button class="btn btn-sm" onclick="setSupFilter('missing_config')"
+                        style="background:#ff9800; color:white; border:none;">⚠️ Falta Régimen/Cond.</button>
+                    <button class="btn btn-sm" onclick="filterNoMovements()"
+                        style="background:#607d8b; color:white; border:none;"
+                        title="Proveedores que se pueden eliminar">🧹 Sin Movimientos</button>
+                </div>
+            </div>
+
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:5px;">
+                <div style="display:flex; gap:5px;">
+                    <button class="btn btn-primary btn-sm" onclick="openNewSupplierModal()">+ Agregar</button>
+                    <button class="btn btn-warning btn-sm" onclick="exportSicoreSuppliersTxt()"
+                        style="background:#ff9800; border:none; color:white;" title="Descargar Sujetos Retenidos">💾 TXT
+                        SICORE</button>
+                    <button class="btn btn-success btn-sm" onclick="exportSuppliersForUpdate()">1. Exportar
+                        (Excel)</button>
+                    <button class="btn btn-warning btn-sm" onclick="document.getElementById('fileSupUpdate').click()">2.
+                        Importar (Actualizar)</button>
+                    <button class="btn btn-info btn-sm" onclick="document.getElementById('fileTxtSicoreImport').click()"
+                        style="background:#0288d1; border:none; color:white;" title="Importar desde TXT SICORE">📥
+                        Importar TXT SICORE</button>
+                    <button class="btn btn-sec btn-sm" onclick="showSupplierHelp()" title="Ver Tablas de Códigos">❓
+                        Ayuda / Tablas</button>
+                    <input type="file" id="fileSupUpdate" accept=".xlsx, .xls" style="display:none;"
+                        onchange="importSuppliersUpdate(this)">
+                    <input type="file" id="fileTxtSicoreImport" accept=".txt" style="display:none;"
+                        onchange="importSujetosTXT(this)">
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteSelectedSuppliers()">🗑️ Eliminar
+                    Seleccionados</button>
+            </div>
+
+            <div class="table-container">
+                <table id="suppliersTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="supSelectAll" onchange="toggleAllSuppliers(this)"></th>
+                            <th onclick="sortSuppliersBy('name')" style="cursor:pointer;" title="Click para ordenar">
+                                Razón Social <span id="sort-sup-name" style="font-size:0.8rem; color:#0d47a1;"></span>
+                            </th>
+                            <th onclick="sortSuppliersBy('cuit')" style="cursor:pointer;" title="Click para ordenar">
+                                CUIT <span id="sort-sup-cuit" style="font-size:0.8rem; color:#0d47a1;"></span></th>
+                            <th onclick="sortSuppliersBy('createdAt')" style="cursor:pointer;"
+                                title="Click para ordenar">Alta <span id="sort-sup-createdAt"
+                                    style="font-size:0.8rem; color:#0d47a1;"></span></th>
+                            <th>Info Faltante</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-import" class="view">
+        <div class="card">
+            <h3>📥 Importar desde Excel</h3>
+
+            <div
+                style="background:#e8f5e9; padding:15px; border-radius:8px; border:1px solid #4caf50; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 10px;">
+                <div style="flex: 1; min-width: 250px;">
+                    <h4 style="margin:0; color:#2e7d32;">🤖 Sincronización Automática con ARCA</h4>
+                    <p style="margin:5px 0 0 0; font-size:0.85rem; color:#555;">Requiere tener el <b>Agente Local</b>
+                        abierto en su computadora.</p>
+
+                    <div style="margin-top: 8px; font-size: 0.85rem;">
+                        <a href="downloads/Agente_ARCA.exe" download
+                            style="color:#1565c0; text-decoration:none; font-weight:bold; margin-right: 15px;">
+                            ⬇️ Descargar Agente
+                        </a>
+                        <a href="javascript:void(0)" onclick="openModal('modalArcaTutorial')"
+                            style="color:#e65100; text-decoration:underline;">
+                            ❓ ¿Cómo funciona esto?
+                        </a>
+                    </div>
+                </div>
+                <button class="btn btn-success"
+                    style="font-size:1.1rem; padding:10px 20px; width:auto; box-shadow:0 4px 6px rgba(0,0,0,0.1);"
+                    onclick="importFromArca()">
+                    📥 Importar desde ARCA
+                </button>
+            </div>
+            <div
+                style="background:#e3f2fd; padding:10px; border-radius:5px; margin-bottom:10px; border:1px solid #bbdefb;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                    <div style="flex:1;">
+                        <label style="color:#0d47a1; margin-bottom:0; font-size:0.85rem;">📂 Cargar Formato de
+                            Sistema:</label>
+                        <select id="importPresetSelect" onchange="applyImportPreset()"
+                            style="margin:0; width:100%; font-weight:bold;">
+                            <option value="">Personalizado / Guardado en Empresa</option>
+                        </select>
+                        <p id="presetDescription"
+                            style="font-size:0.8rem; color:#e65100; margin:5px 0 0 0; font-style:italic; display:none; background:rgba(255,255,255,0.5); padding:3px; border-radius:3px;">
+                        </p>
+                    </div>
+
+                    <div id="adminPresetTools" style="display:none; flex-direction:column; gap:5px;">
+                        <button class="btn btn-sm btn-success" onclick="saveImportPreset()"
+                            title="Guardar configuración actual como NUEVO formato" style="width:100%;">💾
+                            Nuevo</button>
+                        <div style="display:flex; gap:5px;">
+                            <button id="btnEditPreset" class="btn btn-sm btn-warning" onclick="editImportPreset()"
+                                style="display:none;" title="Sobrescribir el formato seleccionado">✏️ Edit</button>
+                            <button id="btnDelPreset" class="btn btn-sm btn-danger" onclick="deleteImportPreset()"
+                                style="display:none;" title="Borrar formato">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <details style="margin-bottom:10px;">
+                <summary style="cursor:pointer; color:#0d47a1; font-weight:bold; font-size:0.9rem;">⚙️ Configurar
+                    Columnas Excel</summary>
+
+                <div class="config-grid">
+                    <div class="config-item" style="background: #fff8e1;">
+                        <label style="font-weight:bold; color:#e65100;">Fila de Títulos (Encabezados)</label>
+                        <input type="number" id="cfgHeaderRow" value="1" placeholder="Ej: 1">
+                        <small style="color:#666; font-size:0.7rem;">N° de fila en Excel donde están los nombres de
+                            columnas.</small>
+                    </div>
+
+                    <div class="config-item">
+                        <label>Col. Fecha</label>
+                        <input id="cfgDate" value="Fecha">
+                    </div>
+
+                    <div class="config-item" style="background: #e3f2fd;">
+                        <label style="color:#0d47a1;">Formato Fecha (Excel)</label>
+                        <select id="cfgDateFormat"
+                            style="margin-bottom:0; padding:5px; font-size:0.85rem; height:35px;">
+                            <option value="DD/MM">Día primero (31/01/2026)</option>
+                            <option value="MM/DD">Mes primero (01/31/2026)</option>
+                        </select>
+                    </div>
+
+                    <div class="config-item"><label>Col. Proveedor</label><input id="cfgVendor" value="Razón Social">
+                    </div>
+                    <div class="config-item"><label>Col. CUIT</label><input id="cfgCuit" value="CUIT"></div>
+
+                    <div class="config-item"><label>Col. Tipo Comp.</label><input id="cfgTypeCol" value="Tipo"
+                            placeholder="Ej: Tipo Comprobante"></div>
+
+                    <div class="config-item"><label>Col. Letra</label><input id="cfgLetter" value="Letra"></div>
+                    <div class="config-item"><label>Col. Pto Vta (Opcional)</label><input id="cfgPos"
+                            value="Punto Venta"></div>
+                    <div class="config-item"><label>Col. Número</label><input id="cfgNum" value="Número"></div>
+                    <div class="config-item" style="grid-column: span 2;"><label style="color:#d32f2f;">Cols. Base
+                            Imponible</label><input id="cfgBase" value="Neto Gravado, No Gravado, Exento"></div>
+                    <div class="config-item"><label>Col. Total (Deuda)</label><input id="cfgTotal" value="Total"></div>
+
+                    <div class="config-item" style="grid-column: span 2; border-top:1px solid #eee; padding-top:5px;">
+                        <label
+                            style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.9rem; color:#d32f2f; font-weight:bold;">
+                            <input type="checkbox" id="cfgUnified" style="width:auto; margin:0;"
+                                onchange="toggleUnifiedConfig()"> Columna "Número" unificada
+                        </label>
+                        <p style="font-size:0.75rem; color:#666; margin: 2px 0 0 25px; line-height: 1.2;">
+                            Marque esta opción si en su Excel el comprobante está todo junto en una sola celda (Ej: "FC
+                            A 0001-00001234") en lugar de columnas separadas.
+                        </p>
+                        <div id="unifiedMsg"
+                            style="display:none; font-size:0.75rem; color:#e65100; margin-left:20px; font-weight:bold; margin-top:5px;">
+                            * El sistema intentará leer formatos como: "NC A-0004-12345678"</div>
+                    </div>
+                    <div class="config-item"
+                        style="grid-column: span 2; background:#e8f5e9; padding:5px; border-radius:4px;">
+                        <label style="color:#2e7d32;">Multiplicador Importes:</label>
+                        <input type="number" id="cfgMult" value="1" placeholder="Ej: 0.01">
+                        <p style="font-size:0.7rem; color:#555; margin:0;">(Ej: Use 0.01 si el Excel no tiene comas)</p>
+                    </div>
+                </div>
+
+            </details>
+            <div style="display:flex; gap:10px;">
+                <input type="file" id="fileImport" accept=".xlsx, .xls, .csv" style="margin-bottom:0;">
+                <button class="btn btn-success" style="width:auto;" onclick="processImport()">Importar</button>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color: #5d4037;">
+            <details>
+                <summary style="cursor:pointer; padding: 5px 0;">
+                    <h3 style="display:inline; margin:0;">📜 Historial de Importaciones</h3>
+                </summary>
+
+                <div class="table-container" style="margin-top: 15px;">
+                    <table id="importLogTable">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Usuario</th>
+                                <th>Lote / Archivo</th>
+                                <th>Cant.</th>
+                                <th>Total Imp.</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+
+        <div class="card" style="border-left-color: #2e7d32;" id="manualLoadCard">
+            <details id="detailsManualLoad">
+                <summary style="cursor:pointer; font-weight:bold; color:#2e7d32;">📝 Carga Manual / Edición</summary>
+                <div style="margin-top:15px;">
+                    <input type="hidden" id="editInvoiceId" value="">
+                    <div class="row-inputs">
+                        <div><label>Fecha:</label><input type="date" id="manDate"></div>
+                        <div><label>CUIT Prov:</label><input type="number" id="manCuit" placeholder="Sin guiones"
+                                onchange="checkSupplierName(this.value)"></div>
+                    </div>
+                    <label>Razón Social:</label><input type="text" id="manVendor" placeholder="Nombre del proveedor">
+                    <div class="row-inputs">
+                        <div style="flex:0.4"><label>Tipo:</label><select id="manType">
+                                <option value="FC">Factura</option>
+                                <option value="NC">Nota Crédito</option>
+                                <option value="ND">Nota Débito</option>
+                                <option value="REC">Recibo</option>
+                            </select></div>
+                        <div style="flex:0.3"><label>Letra:</label><select id="manLetter">
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="E">E</option>
+                                <option value="M">M</option>
+                            </select></div>
+                        <div style="flex:0.5"><label>Pto Vta:</label><input type="number" id="manPos"
+                                placeholder="00001" onblur="padInput(this,5)"></div>
+                        <div><label>Número:</label><input type="number" id="manNum" placeholder="00001234"
+                                onblur="padInput(this,8)"></div>
+                    </div>
+                    <div class="row-inputs">
+                        <div><label style="color:#d32f2f">Base Imponible:</label><input type="number" id="manBase"
+                                placeholder="$ 0.00"></div>
+                        <div><label>Total:</label><input type="number" id="manTotal" placeholder="$ 0.00"></div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-primary" onclick="saveManualInvoice()" id="btnSaveMan">Guardar
+                            Factura</button>
+                        <button class="btn btn-sec" onclick="cancelEditInvoice()" id="btnCancelEdit"
+                            style="display:none;">Cancelar Edición</button>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Facturas</h3>
+                <div style="display:flex; gap:5px;">
+                    <button class="btn btn-warning btn-sm" id="btnUndoInvoice" onclick="undoLastInvoiceAction()"
+                        style="display:none; box-shadow:0 0 5px rgba(0,0,0,0.3);" title="Deshacer última acción">↩️
+                        Deshacer</button>
+                    <button class="btn btn-sec btn-sm" onclick="openInvoiceSortModal()">🔃 Ordenar</button>
+                    <button class="btn btn-success btn-sm" onclick="exportPendingInvoices()">📗 Excel Facturas</button>
+                </div>
+            </div>
+
+            <div class="filter-box">
+                <div class="filter-grid">
+                    <div class="filter-item"><label>Buscar (Texto/N°)</label><input id="filtInvSearch"
+                            onkeyup="applyInvoiceFilters()" placeholder="..."></div>
+                    <div class="filter-item"><label>Proveedor</label><input id="filtInvProv"
+                            onkeyup="applyInvoiceFilters()" placeholder="..."></div>
+                    <div class="filter-item"><label>Monto Min</label><input type="number" id="filtInvMin"
+                            onchange="applyInvoiceFilters()"></div>
+                    <div class="filter-item"><label>Monto Max</label><input type="number" id="filtInvMax"
+                            onchange="applyInvoiceFilters()"></div>
+                    <div class="filter-item">
+                        <label>Estado Pago</label>
+                        <select id="filtInvStatus" onchange="loadPendingInvoices()">
+                            <option value="pending" selected>Sin Pagos (Pendientes)</option>
+                            <option value="partial">Pago Parcial</option>
+                            <option value="paid">Pago Total (Canceladas)</option>
+                            <option value="financed">Con Pagos (Parcial o Total)</option>
+                            <option value="all">Todas (Histórico)</option>
+                        </select>
+                        <select id="filtInvBatch" class="form-control" style="width: 280px; max-width: 100%;"
+                            onchange="applyInvoiceFilters()">
+                            <option value="">Todos los Lotes</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="pendingInvoicesTable">
+                    <thead>
+                        <tr>
+                            <th>Fec</th>
+                            <th>Prov</th>
+                            <th>CUIT</th>
+                            <th>Tipo</th>
+                            <th>Comp</th>
+                            <th>Base Imp.</th>
+                            <th>Total</th>
+                            <th>Saldo</th>
+                            <th style="text-align:center;">
+                                <input type="checkbox" id="chkSelectAllInvoices" onclick="toggleSelectAllInvoices(this)"
+                                    title="Seleccionar Todo">
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot style="background:#e3f2fd; font-weight:bold;">
+                        <tr>
+                            <td colspan="5" style="text-align:right;">TOTALES:</td>
+                            <td id="footBase">$0.00</td>
+                            <td id="footTotal">$0.00</td>
+                            <td id="footSaldo">$0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div style="margin-top:5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px;">
+                <div>
+                    <button class="btn btn-success btn-sm" id="btnCompensateTrigger" style="display:none;"
+                        onclick="openCompensateModal()">⚖️ Compensar</button>
+                    <button class="btn btn-warning btn-sm" onclick="swapInvoiceDates()"
+                        title="Intercambiar Día y Mes (Ej: 05/01 -> 01/05)">🔄 Invertir Día/Mes</button>
+                    <button class="btn btn-primary btn-sm" onclick="bulkEditInvoiceNumbers()"
+                        title="Buscar y eliminar texto en los números">✂️ Limpiar Números</button>
+                </div>
+                <button class="btn btn-danger btn-sm" style="width:auto;" onclick="deleteFilteredInvoices()">Eliminar
+                    Seleccionadas</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-proposal" class="view">
+        <div class="card">
+            <h3>📊 Propuesta de Pago y Retención</h3>
+            <div
+                style="background:#f5f5f5; padding:15px; border-radius:8px; margin-bottom:15px; border:1px solid #ddd;">
+                <div style="display:flex; gap:15px; align-items:flex-end; flex-wrap: wrap;">
+
+                    <div style="flex: 1; min-width: 180px; max-width: 330px; margin-right: 10px;">
+                        <label for="propSupplier"
+                            style="font-weight:bold; display:block; margin-bottom:5px;">Proveedor:</label>
+                        <div class="custom-select-wrapper" style="width:100%;">
+                            <div class="custom-select-trigger" id="propSupTrigger"
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background:white;">
+                                Seleccione Proveedor...</div>
+                            <div class="custom-options" id="propSupOptions" style="z-index: 2000;">
+                                <div class="custom-search-box">
+                                    <input type="text" id="propSupSearch" placeholder="🔍 Buscar..."
+                                        onkeyup="filterProposalDropdown()">
+                                </div>
+                                <div id="propSupList" class="option-list"></div>
+                            </div>
+                        </div>
+                        <select id="propSupplier" style="display:none;"></select>
+                    </div>
+
+                    <div style="width: 180px; flex-shrink: 0;">
+                        <label for="proposalCalcMode"
+                            style="font-weight:bold; display:block; margin-bottom:5px; color:#1565c0;">Modo:</label>
+                        <select id="proposalCalcMode" onchange="loadRetentionProposal()" class="form-control"
+                            style="width:100%; border:2px solid #1565c0; font-weight:bold; padding: 5px;">
+                            <option value="today">📅 Al Día</option>
+                            <option value="invoice">📄 Por Factura</option>
+                        </select>
+                    </div>
+
+                    <div style="width: 155px; flex-shrink: 0;">
+                        <label for="proposalDate" style="font-weight:bold; display:block; margin-bottom:5px;">Fecha
+                            Pago:</label>
+                        <input type="date" id="proposalDate" onchange="loadRetentionProposal()" class="form-control"
+                            style="width:100%; padding: 5px;">
+                    </div>
+
+                    <div style="display:flex; gap:5px; padding-bottom:1px;">
+                        <button class="btn btn-sm btn-sec" onclick="loadRetentionProposal()" title="Recalcular"
+                            style="height: 35px; width: 35px; padding: 0; display:flex; align-items:center; justify-content:center;">🔄</button>
+                        <button class="btn btn-sm btn-success" onclick="exportProposalToExcel()" title="Exportar Excel"
+                            style="height: 35px; width: 35px; padding: 0; display:flex; align-items:center; justify-content:center;">📗</button>
+                    </div>
+                </div>
+
+                <div id="propDateWarning"
+                    style="display:none; font-size:0.8rem; color:#e65100; margin-top:10px; background: #fff3e0; padding: 5px; border-radius: 4px;">
+                    ⚠️ <strong>Modo Fecha Factura:</strong> Se generarán múltiples OPs con la fecha de cada comprobante.
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="processBulkPayments()" id="btnBulkPay"
+                style="display:none; width:100%; margin-bottom:10px; font-size:1.1rem; padding:10px;">
+                💸 Generar Pagos Seleccionados
+            </button>
+
+            <div class="table-container">
+                <table id="proposalTable" class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th style="width:30px; text-align:center;"><input type="checkbox" id="chkAllProp"
+                                    onclick="toggleSelectAllProposal(this)"></th>
+                            <th>Proveedor</th>
+                            <th>Régimen</th>
+                            <th style="text-align:right;">Deuda Total</th>
+                            <th style="text-align:right;">Base Imp.</th>
+                            <th style="text-align:right;">Retención</th>
+                            <th style="text-align:right;">Neto a Pagar</th>
+                            <th style="text-align:center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalProposalDetail" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-btn" onclick="closeModal('modalProposalDetail')">&times;</span>
+            <h3 id="propDetailTitle" style="color:#0d47a1;">Detalle</h3>
+            <div class="table-container">
+                <table class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Comprobante</th>
+                            <th style="text-align:right;">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="propDetailList"></tbody>
+                </table>
+            </div>
+            <div id="propDetailCalc" style="margin-top:15px;"></div>
+        </div>
+    </div>
+
+    <div id="view-calc" class="view">
+        <div class="card">
+            <h3>Nuevo Pago / Retención</h3>
+
+            <div id="creditsPanel"
+                style="display:none; background:#e8f5e9; padding:10px; margin-bottom:15px; border-radius:5px; border:1px solid #c8e6c9;">
+                <h5 style="margin:0 0 5px 0; color:#2e7d32;">💰 Saldos a Favor Disponibles</h5>
+                <div class="table-container" style="max-height:100px; overflow-y:auto; background:white;">
+                    <table class="compact-table" id="creditsTable">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>OP Original</th>
+                                <th>Disponible</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row-inputs" style="gap: 25px;">
+                <div style="flex: 1;">
+                    <label>Proveedor:</label>
+                    <div class="custom-select-wrapper">
+                        <div class="custom-select-trigger" id="calcSupTrigger" onclick="toggleCalcDropdown()">Seleccione
+                            Proveedor...</div>
+                        <div class="custom-options" id="calcSupOptions">
+                            <div class="custom-search-box">
+                                <input type="text" id="calcSupSearch" placeholder="🔍 Buscar proveedor..."
+                                    onkeyup="filterCalcDropdown()" onclick="event.stopPropagation()">
+                            </div>
+                            <div id="calcSupList" class="option-list"></div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="calcSupplier">
+                </div>
+
+                <div style="flex: 0.25; min-width: 155px;">
+                    <label>Fecha de Pago:</label>
+                    <input type="date" id="calcPayDate" onchange="performCalculation(true)">
+                </div>
+            </div>
+            <div id="supplierStatusDisplay"
+                style="margin-bottom:10px; font-size:0.85rem; font-weight:bold; color:#0d47a1;"></div>
+            <label>Régimen Ganancias:</label><select id="calcRegime" onchange="performCalculation(true)"></select>
+            <div id="msgRegimePreloaded"
+                style="display:none; color:#2e7d32; font-size:0.8rem; margin-top:-5px; margin-bottom:10px;">ℹ️ Régimen
+                precargado.</div>
+
+            <div style="background:#e3f2fd; padding:10px; border-radius:5px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <strong>Facturas a Pagar:</strong>
+                    <label style="font-size:0.8rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                        <input type="checkbox" id="chkAllCalc" style="width:auto; margin:0;"
+                            onclick="toggleAllCalc(this)"> Seleccionar Todo
+                    </label>
+                </div>
+                <div id="invoicesSelectionContainer"
+                    style="max-height:600px; overflow-y:auto; background:white; border:1px solid #ddd;">
+                    <table class="compact-table" style="width:100%;" id="tblCalcInvoices">
+                        <thead>
+                            <tr style="background:#f5f5f5;">
+                                <th style="width:20px;"></th>
+                                <th>Fecha</th>
+                                <th>Comprobante</th>
+                                <th style="text-align:right;">Base Imponible Original</th>
+                                <th style="text-align:right;">Base Imponible Residual</th>
+                                <th style="text-align:right;">Total</th>
+                                <th style="text-align:right;">Saldo</th>
+                                <th style="text-align:center;">A Pagar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" style="text-align:center;">Seleccione un proveedor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="advancePaymentSection" style="border-top:1px dashed #ccc; padding-top:10px; display:none;">
+                <label style="color:#e65100; font-weight:bold;">⚡ Pago a Cuenta (Sin Factura / Anticipo)</label>
+                <div class="row-inputs">
+                    <div style="flex:1">
+                        <label>Monto Bruto a Pagar:</label>
+                        <input type="number" id="advAmount" placeholder="$ 0.00" onchange="performCalculation(true)">
+                    </div>
+                    <div style="flex:1">
+                        <label>Base Imponible (Para Retención):</label>
+                        <input type="number" id="advBase" placeholder="$ 0.00" onchange="performCalculation(true)">
+                    </div>
+                </div>
+                <p style="font-size:0.75rem; color:#666; margin-top:-5px;">* Ingrese montos aquí SOLO si no seleccionó
+                    facturas arriba.</p>
+            </div>
+
+            <div id="calcPreview" class="sim-box" style="display:none;">
+                <h4 style="margin:0 0 10px 0; color:#1565c0;">📊 Detalle del Cálculo</h4>
+                <div class="sim-grid">
+                    <div class="sim-item"><span>Base Sujeta a Ret.</span><strong id="simBaseTotal">$0.00</strong></div>
+                    <div class="sim-item"><span>MNI</span><strong id="simMNI" style="color:#d32f2f;">-$0.00</strong>
+                    </div>
+
+                    <div class="sim-item" style="grid-column: span 2;"><span>Base Neta</span><strong id="simBaseNet"
+                            style="color:#009688;">$0.00</strong></div>
+
+                    <div class="sim-item"><span>Alícuota</span><strong id="simRate">0%</strong></div>
+                    <div class="sim-item"><span>Impuesto Determinado</span><strong id="simTax">$0.00</strong></div>
+
+                    <div class="sim-item" style="grid-column: span 2; background:#fff8e1; padding:5px;">
+                        <span style="font-size:0.7rem; font-weight:bold;">🧮 Proceso de Impuesto:</span>
+                        <div id="simMathDetail" style="font-size:0.8rem; font-family:monospace;">...</div>
+                    </div>
+
+                    <div class="sim-item" style="grid-column: span 2; border-top: 1px dashed #ccc;">
+                        <span>(-) Retenciones Anteriores <small id="simPrevOps"
+                                style="color:#666; font-size:0.8rem; font-weight:bold;"></small></span>
+                        <strong id="simPrev" style="color:#d32f2f;">-$0.00</strong>
+                    </div>
+
+                    <div class="sim-item" style="grid-column: span 2; background:#fff3e0; padding:5px;">
+                        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                            <span style="color:#e65100; font-weight:bold;">(=) Retención a Descontar:</span>
+                            <div style="text-align:right;">
+                                <strong id="simRet" style="font-size:1.2rem; color:#e65100;">$0.00</strong>
+                                <div style="font-size:0.8rem; color:#e65100; margin-top:2px;">Mín. Art 29: <span
+                                        id="simMin">$240.00</span></div>
+                                <span id="simArt29Msg" class="tag-art29"
+                                    style="display:none; font-size:0.75rem; margin-top:2px;">No supera mínimo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        style="grid-column: span 2; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #ccc; margin-top: 8px; padding-top: 12px; font-size: 1.1rem; font-weight: bold;">
+                        <span>Total Bruto a Cancelar:</span>
+                        <strong id="simGrossFinal">$0.00</strong>
+                    </div>
+                    <div
+                        style="grid-column: span 2; display: flex; justify-content: space-between; align-items: center; color: #e65100; font-size: 0.9rem; padding-bottom: 8px; border-bottom: 1px dashed #ccc; margin-top: 4px;">
+                        <span>(-) Retención a Descontar:</span>
+                        <strong id="simRetFinal">-$0.00</strong>
+                    </div>
+                    <div class="sim-total" style="grid-column: span 2;">
+                        <span>NETO A PAGAR:</span>
+                        <span class="sim-result" id="simNet">$0.00</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="confirmPayment()">✅ Confirmar
+                    Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-quincena" class="view">
+        <div class="card">
+            <h3>📅 Reportes Quincenales y SICORE</h3>
+
+            <div
+                style="background:#f5f5f5; padding:15px; border-radius:5px; margin-bottom:15px; border:1px solid #ddd;">
+                <div style="display:flex; gap:10px; align-items: center; flex-wrap: wrap;">
+                    <label style="font-weight:bold;">Período:</label>
+
+                    <select id="qMonth" style="padding: 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+
+                    <input type="number" id="qYear" value="2026"
+                        style="width: 80px; padding: 8px; border-radius:4px; border:1px solid #ccc;">
+
+                    <select id="qPeriod" style="padding: 8px; border-radius:4px; border:1px solid #ccc;">
+                        <option value="0">Mes Completo</option>
+                        <option value="1">1ra Quincena</option>
+                        <option value="2">2da Quincena</option>
+                    </select>
+
+                    <button class="btn btn-primary" onclick="viewQuincenaResults()">Ver Resultados</button>
+                    <button class="btn btn-danger" onclick="exportQuincenaPDF()" title="Descargar como PDF">📄
+                        PDF</button>
+                    <button class="btn btn-warning" onclick="generateSicoreTxt()">💾 TXT SICORE</button>
+                    <button class="btn btn-success" onclick="exportQuincenaExcel()">📗 Excel</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="quincenaTable" class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Proveedor</th>
+                            <th>Retención #</th>
+                            <th>Tipo</th>
+                            <th>Comp.</th>
+                            <th>Régimen</th>
+                            <th style="text-align:right;">Base Imp.</th>
+                            <th style="text-align:right;">Bruto</th>
+                            <th style="text-align:right;">Retención</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="9" style="text-align:center; color:#999;">Seleccione período y presione Ver
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-history" class="view">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Historial de Pagos</h3>
+                <div style="display:flex; gap:5px;">
+                    <button class="btn btn-danger btn-sm" onclick="deleteSelectedPayments()" id="btnDeleteHistory"
+                        style="display:none;">🗑️ Eliminar Marcados</button>
+
+                    <button class="btn btn-sec btn-sm" id="btnBulkPrintOP"
+                        style="display:none; background:#e3f2fd; color:#0d47a1; border:1px solid #0d47a1; font-weight:bold;"
+                        onclick="printSelectedOPs()">🖨️ OPs</button>
+                    <button class="btn btn-sec btn-sm" id="btnBulkPrintRet"
+                        style="display:none; background:#fff3e0; color:#e65100; border:1px solid #e65100; font-weight:bold;"
+                        onclick="printSelectedRets()">📄 Retenciones</button>
+
+                    <label
+                        style="font-size:0.9rem; margin-right:10px; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                        <input type="checkbox" id="chkShowDeleted" onchange="loadPaymentHistory()"> Ver Eliminados
+                    </label>
+                    <button class="btn btn-sec btn-sm" onclick="openHistorySortModal()">🔃 Ordenar</button>
+                    <button class="btn btn-success btn-sm" onclick="exportHistory()">📗 Excel</button>
+                </div>
+            </div>
+
+            <div class="filter-box">
+                <div class="filter-grid">
+                    <div class="filter-item"><label>Buscar</label><input id="filtHistSearch"
+                            onkeyup="applyPaymentFilters()" placeholder="..."></div>
+                    <div class="filter-item"><label>Proveedor</label><input id="filtHistProv"
+                            onkeyup="applyPaymentFilters()" placeholder="..."></div>
+                    <div class="filter-item"><label>Monto Min</label><input type="number" id="filtHistMin"
+                            onchange="applyPaymentFilters()"></div>
+                    <div class="filter-item"><label>Monto Max</label><input type="number" id="filtHistMax"
+                            onchange="applyPaymentFilters()"></div>
+                    <div class="filter-item"><label>Desde</label><input type="date" id="filtHistFrom"
+                            onchange="applyPaymentFilters()"></div>
+                    <div class="filter-item"><label>Hasta</label><input type="date" id="filtHistTo"
+                            onchange="applyPaymentFilters()"></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="fullHistoryTable" class="compact-table">
+                    <thead>
+                        <tr>
+                            <th style="width:20px;"><input type="checkbox" id="chkHistoryAll"
+                                    onclick="toggleAllHistory(this)"></th>
+                            <th style="width:70px;">OP #</th>
+                            <th style="width:70px;">Ret #</th>
+                            <th style="width:80px;">Fecha</th>
+                            <th>Proveedor</th>
+                            <th style="width:100px;">CUIT</th>
+                            <th style="width:100px; text-align:right;">Base de cálc.</th>
+                            <th style="width:100px; text-align:right;">Total</th>
+                            <th style="width:100px; text-align:right;">Retención</th>
+                            <th style="width:100px; text-align:center;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-manual" class="view">
+        <div class="card">
+            <h2 style="color:#0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 10px;">📘 Manual de Usuario</h2>
+
+            <div
+                style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:15px; display:flex; gap:5px; align-items:center; position:sticky; top:10px; z-index:100; border:1px solid #ccc; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                <span style="font-size:1.2rem;">🔍</span>
+                <input type="text" id="manualSearchInput" placeholder="Buscar palabra clave..."
+                    style="flex:1; margin:0;" oninput="performManualSearch()">
+                <span id="manualSearchCount"
+                    style="font-size:0.85rem; color:#666; margin:0 10px; font-weight:bold; min-width:35px; text-align:center;">0/0</span>
+                <button class="btn btn-sm btn-sec" onclick="navigateManualSearch(-1)" title="Anterior"
+                    style="padding:5px 10px;">🔼</button>
+                <button class="btn btn-sm btn-sec" onclick="navigateManualSearch(1)" title="Siguiente"
+                    style="padding:5px 10px;">🔽</button>
+                <button class="btn btn-sm btn-danger" onclick="clearManualSearch()" title="Limpiar"
+                    style="padding:5px 10px;">✖</button>
+            </div>
+
+            <div id="manualContentArea">
+                <p>Bienvenido a <strong>RetenGan 830</strong>. Este sistema está diseñado para automatizar el cálculo de
+                    retenciones de Ganancias, la emisión de certificados y la generación de archivos para SICORE.</p>
+
+                <details class="history-group">
+                    <summary>🚀 1. Primeros Pasos y Acceso</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p><strong>Iniciar Sesión:</strong> El sistema utiliza su cuenta de Google. No necesita recordar
+                            contraseñas nuevas.</p>
+                        <p><strong>Multi-Dispositivo:</strong> Al ser un sistema Cloud, puede acceder desde su PC,
+                            Notebook
+                            o Celular. Los datos están siempre sincronizados.</p>
+
+                        <h4 style="color:#0d47a1; border-bottom:1px solid #eee; padding-bottom:5px;">📲 Instalar
+                            Aplicación
+                            (PWA)</h4>
+                        <p>Puede utilizar el sistema como una App nativa sin barras de navegador.</p>
+                        <ul>
+                            <li><strong>En PC:</strong> En la pantalla de inicio, o en el menú de su usuario (arriba
+                                derecha), pulse <strong>"📲 Instalar App"</strong>. Se creará un ícono en su escritorio.
+                            </li>
+                            <li><strong>En Celular:</strong> Pulse el botón "Instalar" o vaya al menú de Chrome ->
+                                "Agregar
+                                a pantalla de inicio".</li>
+                        </ul>
+                        <p><strong>Seguridad:</strong> Sus datos están protegidos por la infraestructura de Google
+                            Firebase.
+                        </p>
+                        <h4 style="color:#d32f2f; border-bottom:1px solid #eee; padding-bottom:5px; margin-top:15px;">⚠️
+                            Eliminación Segura de Cuenta</h4>
+                        <p>Si decide dejar de usar la plataforma y desea eliminar su usuario permanentemente, el sistema
+                            verificará que no deje datos "huérfanos". <strong>No podrá eliminar su cuenta si aún tiene
+                                empresas vinculadas</strong>.</p>
+                        <p style="margin-bottom: 5px;">Para proceder con la eliminación deberá:</p>
+                        <ol style="margin-top: 0;">
+                            <li>Eliminar primero sus empresas propias (vaciándolas previamente).</li>
+                            <li>Solicitar a los dueños de las empresas compartidas que lo desvinculen.</li>
+                        </ol>
+                        <p>Una vez que su panel esté vacío, el sistema le permitirá borrar sus datos desde el menú de su
+                            cuenta (arriba a la derecha) -> "ELIMINAR MI CUENTA".</p>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>🏢 2. Gestión de Empresas y Planes</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <h4>Crear y Seleccionar Empresa</h4>
+                        <ul>
+                            <li><strong>Nueva Empresa:</strong> Pulse el botón azul "+ Nueva". Ingrese Razón Social,
+                                CUIT y
+                                su categoría de agente.</li>
+                            <li><strong>Cambiar Empresa:</strong> Use el menú desplegable superior. Al seleccionar una
+                                empresa, todo el sistema cambia para mostrar los datos de esa entidad.</li>
+                            <li><strong>Editar Datos:</strong> Use el botón "✏️ Editar Datos" para modificar el nombre,
+                                CUIT, Domicilio Fiscal (importante para el PDF) y su <strong>Sucursal (Punto de
+                                    Emisión)</strong>. Si su empresa tiene distintas cajas o oficinas que retienen por
+                                separado, puede asignarles números de sucursal diferentes (ej: 0001) para que el sistema
+                                lleve una numeración paralela y los consolide correctamente en el TXT del SICORE.</li>
+                        </ul>
+
+                        <h4 style="color:#d32f2f; margin-top:15px;">🛡️ Escudo Protector contra Borrados</h4>
+                        <p>Para garantizar la seguridad de su trabajo, el sistema cuenta con un bloqueo inteligente:
+                            <strong>no es posible eliminar una empresa si esta contiene facturas u órdenes de pago
+                                cargadas</strong>. Si realmente desea eliminar la empresa de forma definitiva, el
+                            sistema le
+                            exigirá que primero elimine los comprobantes y pagos manualmente de las tablas. Esto evita
+                            borrar meses de trabajo por presionar el botón equivocado.
+                        </p>
+
+                        <h4>Compartir Acceso (Colaboración)</h4>
+                        <p>Puede invitar a otros usuarios (ej: empleados o auditores) a su empresa sin costo adicional
+                            para
+                            ellos.</p>
+                        <ol>
+                            <li>Vaya al botón amarillo <strong>"👥 Acceso"</strong>.</li>
+                            <li>Ingrese el email del colaborador (debe haberse logueado al menos una vez en el sistema).
+                            </li>
+                            <li>El colaborador verá su empresa en su lista como "(Compartida)".</li>
+                        </ol>
+                        <div style="background:#e3f2fd; padding:10px; border-radius:5px; font-size:0.9rem;">
+                            <p style="margin:0 0 5px 0;"><strong>ℹ️ Cupo del Plan:</strong> Las empresas compartidas
+                                <strong>NO consumen cupo al invitado</strong>. Solamente ocupan lugar en el plan del
+                                <strong>Dueño</strong> (quien la creó).
+                            </p>
+                            <p style="margin:0;"><strong>🔒 Privacidad (No Reciprocidad):</strong> La invitación es
+                                unidireccional. Si usted comparte una empresa con un colega, él podrá entrar a esa
+                                empresa,
+                                pero <strong>NO podrá ver sus otras empresas</strong> ni usted las de él.</p>
+                        </div>
+
+                        <h4 style="color:#2e7d32; margin-top:15px;">⚡ Seguridad de Accesos en Tiempo Real</h4>
+                        <p>El sistema gestiona los permisos de forma instantánea. Si el dueño de una empresa decide
+                            quitarle
+                            el acceso a un colaborador, la base de datos lo detectará en milisegundos. Si el colaborador
+                            se
+                            encuentra trabajando dentro de esa empresa en ese momento, <strong>su sesión se interrumpirá
+                                automáticamente</strong> mostrando un aviso de "Acceso Revocado", protegiendo la
+                            información
+                            de la empresa inmediatamente.</p>
+
+                        <h4>Planes y Suscripción</h4>
+                        <p>El sistema se rige por la capacidad del <strong>Dueño</strong> de la empresa.</p>
+                        <ul>
+                            <li><strong>Plan Gratuito:</strong> Tienes un período inicial de prueba (6 meses) con
+                                funcionalidad completa para una empresa.</li>
+                            <li><strong>Suscripción PRO:</strong> Al finalizar la prueba o intentar dar de alta a una
+                                segunda empresa, debe suscribirse. Los planes
+                                se
+                                basan en volumen de empresas (Packs de 5, 10, 25, etc.).</li>
+                            <li><strong>Vencimiento:</strong> Si su plan vence, sus empresas pasan a modo "Solo
+                                Lectura".
+                                Podrá ver y exportar datos, pero no cargar nuevos hasta renovar.</li>
+                        </ul>
+                        <h4 style="margin-top:20px; color:#d84315;">💳 Pagos y Renovación</h4>
+                        <ul>
+                            <li><strong>Aviso de Vencimiento:</strong> El sistema mostrará una alerta naranja en la
+                                barra lateral cuando falten 5 días para el vencimiento de su plan.</li>
+                            <li><strong>Cómo Pagar:</strong> Diríjase arriba donde está su usuario y su plan contratado.
+                                Allí encontrará el botón
+                                <strong>"Ver Plan / Mejorar / Pagar"</strong> que indicará los planes, los datos de la
+                                transferencia y formulario oficial de aviso de pago.
+                            </li>
+                            <li><strong>Informar Pago:</strong> Es obligatorio adjuntar el comprobante en el formulario.
+                                Una vez enviado, el administrador recibirá una notificación automática para activar su
+                                servicio.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>👥 3. Gestión de Proveedores</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Aquí gestiona la base de datos de sus sujetos retenidos.</p>
+                        <ul>
+                            <li><strong>Alta Automática:</strong> Al importar facturas desde Excel o cargar un
+                                comprobante
+                                manualmente, el sistema verifica el CUIT (exigiendo formato estricto de 11 dígitos sin
+                                guiones) y crea los proveedores automáticamente si no existen en la base.</li>
+                            <li><strong>Ordenamiento Rápido:</strong> Haga clic sobre los títulos de la tabla (Razón
+                                Social,
+                                CUIT, Alta) para ordenarlos alfabéticamente o por fecha. Un clic ordena de A-Z (🔼) y un
+                                segundo clic de Z-A (🔽).</li>
+                        </ul>
+                        <p><strong>Semáforo de Datos (Info Faltante):</strong></p>
+                        <ul>
+                            <li><span style="color:green; font-weight:bold;">Verde:</span> Datos completos.</li>
+                            <li><span style="color:#e65100; font-weight:bold;">Naranja:</span> Falta domicilio
+                                (necesario
+                                para el certificado PDF).</li>
+                            <li><span style="color:red; font-weight:bold;">Rojo:</span> Falta configuración fiscal
+                                (Régimen
+                                y Condición). Sin esto, no se puede calcular la retención. Pulse el lápiz ✏️ para
+                                completarlos.</li>
+                        </ul>
+
+                        <p><strong>🔍 Filtros Rápidos:</strong> Utilice los botones sobre la tabla para aislar grupos de
+                            proveedores al instante.</p>
+                        <ul>
+                            <li><strong>✓ Cumplidos:</strong> Oculta a todos los que tengan problemas y le muestra
+                                únicamente aquellos con luz verde (listos para operar y retener).</li>
+                            <li><strong>⏳ Pendientes SICORE:</strong> Filtra y muestra <em>exclusivamente</em> a los
+                                proveedores que están completos y listos, pero que <strong>aún no han sido
+                                    exportados</strong> al aplicativo de AFIP. Ideal para saber qué novedades debe subir
+                                este mes.</li>
+                        </ul>
+
+                        <h4
+                            style="color:#0d47a1; margin-top:15px; border-bottom:1px solid #bbdefb; padding-bottom:5px;">
+                            📊 Auditoría: Cuentas Corrientes</h4>
+                        <p>En la tabla principal, junto al botón de editar (✏️) de cada proveedor, encontrará dos nuevas
+                            herramientas de análisis detallado:</p>
+                        <ul>
+                            <li><strong>💵 Cta. Cte. de Dinero:</strong> Muestra el historial cronológico de Facturas
+                                (Debe) vs Órdenes de Pago (Haber), calculando el saldo monetario exacto a favor o en
+                                contra.</li>
+                            <li><strong>⚖️ Cta. Cte. de Bases:</strong> Exclusiva para auditoría impositiva. Rastrea
+                                cómo se generaron las diferencias de base imponible en las compensaciones y cuándo se
+                                utilizaron, detallando el saldo impositivo a favor de la empresa o de ARCA.
+                                <ul>
+                                    <li style="margin-top:5px; color:#555;"><em>Salvavidas de Descartes:</em> Si usted
+                                        utilizó el botón <strong>"Descartar para siempre"</strong> en la pantalla de
+                                        pagos por error, ese movimiento quedará reflejado aquí. Podrá presionar el botón
+                                        <strong>"↩️ Revertir"</strong> situado al lado de ese registro para anular la
+                                        acción y devolverle el ajuste al proveedor al instante.
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <p><strong>Herramientas dentro de las Cuentas Corrientes:</strong></p>
+                        <ul>
+                            <li><strong>Filtro de Fechas:</strong> Utilice los campos <em>Desde / Hasta</em> para aislar
+                                un período específico. El saldo se recalculará arrancando de cero únicamente para los
+                                movimientos de las fechas seleccionadas.</li>
+                            <li><strong>Exportación:</strong> Puede descargar la vista actual (respetando los filtros de
+                                fecha aplicados) en <strong>📗 Excel</strong> para sus papeles de trabajo o en un
+                                <strong>📄 PDF</strong> formal para archivar o enviar al proveedor ante un reclamo.
+                            </li>
+                        </ul>
+
+                        <h4
+                            style="color:#0d47a1; margin-top:15px; border-bottom:1px solid #bbdefb; padding-bottom:5px;">
+                            🧹
+                            Mantenimiento y Limpieza</h4>
+                        <ul>
+                            <li><strong>Filtro "Sin Movimientos":</strong> Presione el botón gris de filtros para buscar
+                                automáticamente a todos los sujetos que no tienen operaciones cargadas en el sistema.
+                                Ideal
+                                para seleccionar y hacer limpieza masiva.</li>
+                            <li><strong>🛡️ Escudo Protector de Borrado:</strong> El sistema bloquea inteligentemente la
+                                eliminación de cualquier proveedor que tenga facturas u órdenes de pago asociadas en su
+                                historial, previniendo la pérdida accidental de datos contables.</li>
+                        </ul>
+                        <h4
+                            style="color:#ff9800; margin-top:15px; border-bottom:1px solid #ffe0b2; padding-bottom:5px;">
+                            💾
+                            Exportación al SICORE (Sujetos Retenidos)</h4>
+                        <p>El sistema permite generar el archivo TXT exacto que pide el aplicativo SICORE para dar de
+                            alta o
+                            actualizar a sus proveedores y lleva un control inteligente para evitar duplicados:</p>
+                        <ul>
+                            <li><strong>Estandarización ARCA:</strong> Al crear o editar un proveedor, el sistema le
+                                exigirá
+                                seleccionar la <strong>Provincia</strong> desde el padrón oficial y limitará la longitud
+                                de
+                                los textos para garantizar la compatibilidad técnica con ARCA.</li>
+                            <li><strong>Generación del TXT:</strong> Marque las casillas (☑️) de los proveedores que
+                                desea
+                                exportar y presione el botón naranja <strong>"TXT SICORE"</strong>. El sistema adaptará
+                                y
+                                truncará la información de forma transparente para generar un archivo listo para subir
+                                al
+                                aplicativo.</li>
+                            <li><strong>🤖 Control de Subida (Etiqueta Azul):</strong> Al descargar el TXT, el sistema
+                                le preguntará si desea marcar a esos proveedores como "Subidos al SICORE". Si acepta,
+                                les colocará una etiqueta azul (<span
+                                    style="background:#0288d1; color:white; padding:2px 4px; border-radius:3px; font-size:0.7rem; font-weight:bold;">SICORE</span>)
+                                en la columna de estado. Así sabrá siempre quiénes ya están en la base de AFIP y quiénes
+                                son nuevos.</li>
+                        </ul>
+                        <h4 style="margin-top:15px;">🔄 Actualización Masiva (Excel)</h4>
+                        <p>Para no editar los proveedores uno por uno, utilice la herramienta de
+                            Importación/Exportación:
+                        </p>
+                        <ol>
+                            <li>Pulse <strong>"1. Exportar (Excel)"</strong>: Se descargará una planilla con sus
+                                proveedores
+                                actuales.</li>
+                            <li><strong>Complete los datos</strong> en su Excel y utilice el botón <strong>"❓ Ayuda /
+                                    Tablas"</strong> para conocer los Códigos Fiscales (Ej: "94" para Locación, "RI"
+                                para
+                                Inscripto).</li>
+                            <li>Guarde el Excel y pulse <strong>"2. Importar (Actualizar)"</strong>. El sistema leerá el
+                                archivo y actualizará todos los datos de golpe.</li>
+                        </ol>
+
+                        <h4 style="color:#0288d1; margin-top:15px; border-bottom:1px solid #b3e5fc; padding-bottom:5px;">📥 Importación desde SICORE (TXT)</h4>
+                        <p>Si ya tiene a sus proveedores cargados en el aplicativo SICORE de AFIP, puede traerlos directamente al sistema sin necesidad de armar planillas Excel:</p>
+                        <ul>
+                            <li>Exporte su padrón de <strong>"Sujetos Retenidos"</strong> desde el aplicativo de AFIP (se generará un archivo .TXT).</li>
+                            <li>En el sistema, pulse el botón azul <strong>"📥 Importar TXT SICORE"</strong> y seleccione ese archivo.</li>
+                            <li><strong>Control de Duplicados:</strong> El sistema procesará las posiciones fijas del archivo, dará de alta a los proveedores faltantes (con sus domicilios y datos) y omitirá automáticamente los CUITs que ya existan en su base para proteger su información.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>📥 4. Gestión e Importación de Facturas</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Administre sus comprobantes y cárguelos masivamente desde los Excel de su sistema contable o
+                            de
+                            "Mis Comprobantes" (ARCA).</p>
+
+                        <h4
+                            style="color:#2e7d32; margin-top:15px; border-bottom:1px solid #c8e6c9; padding-bottom:5px;">
+                            🤖 Sincronización Automática con ARCA</h4>
+                        <p>El sistema cuenta con una herramienta avanzada para automatizar la descarga directa desde
+                            ARCA. Por motivos estrictos de privacidad, la plataforma web <b>nunca le pedirá ni
+                                almacenará su Clave Fiscal</b>. Para lograr la automatización, utilizamos un <b>Agente
+                                Local</b> seguro.</p>
+                        <ol>
+                            <li><strong>Descargar el Agente:</strong> Dentro de esta misma pestaña de "Facturas", en el
+                                recuadro verde superior, haga clic en <strong>"⬇️ Descargar Agente"</strong>. Guarde el
+                                archivo <code>.exe</code> en una ubicación definitiva (como su Escritorio).</li>
+                            <li><strong>Vincular Claves (Solo la primera vez):</strong> Abra el programa descargado en
+                                su computadora. Ingrese el CUIT de su empresa y la Clave Fiscal, y presione "Guardar".
+                                Sus claves quedan encriptadas exclusivamente en el disco duro de su PC.</li>
+                            <li><strong>Uso Diario (Magia):</strong> En la ventana del Agente, le recomendamos tildar la
+                                opción <em>"Arrancar automáticamente al prender la PC"</em> (esto lo ejecutará
+                                minimizado y de forma silenciosa). Mientras el Agente esté activo en su PC, simplemente
+                                presione el botón verde <strong>"📥 Importar desde ARCA"</strong> en la web. El Agente
+                                ingresará a ARCA, descargará el Excel del período seleccionado y lo cargará a su tabla
+                                en segundos.</li>
+                        </ol>
+                        <h4 style="color:#0d47a1; margin-top:20px;">📂 Formatos de Sistemas (Presets)</h4>
+                        <ul>
+                            <li><strong>Formatos Globales:</strong> Elija formatos predefinidos (Ej: SOS Contador,
+                                Tango,
+                                Holistor) desde el menú desplegable superior. El sistema configurará automáticamente
+                                todas
+                                las columnas.</li>
+                            <li><strong>Carga Agilizada:</strong> El proceso de importación lee el archivo directamente
+                                hacia la base de datos para una experiencia fluida y veloz.</li>
+                        </ul>
+
+                        <h4 style="color:#0d47a1;">🛡️ Prevención de Duplicados</h4>
+                        <p>El sistema cuenta con una validación avanzada para evitar cargar la misma factura dos veces.
+                            Cruza exhaustivamente el <strong>CUIT, Importe Total, Fecha y Número exacto de
+                                Comprobante</strong>. Al finalizar la carga, muestra un resumen detallando si omitió
+                            facturas por ser idénticas.</p>
+
+                        <h4>🗂️ Herramientas de la Tabla de Facturas</h4>
+                        <ul>
+                            <li><strong>🔄 Invertir Día/Mes:</strong> Si su Excel invirtió las fechas por cuestiones de
+                                formato (ej: leyó 05/01 como 1 de Mayo en vez de 5 de Enero), seleccione las facturas
+                                afectadas y use este botón para corregirlas instantáneamente.</li>
+                            <li><strong>↩️ Deshacer (Seguro contra errores):</strong> Si eliminó facturas por
+                                equivocación o
+                                aplicó una modificación incorrecta, este botón superior le permite revertir su última
+                                acción
+                                y recuperar los datos al instante.</li>
+                            <li><strong>✂️ Limpiar Números:</strong> Herramienta masiva para sanear comprobantes.
+                                Seleccione
+                                las facturas y use este botón para buscar texto "basura" en los números (Ej: borrar la
+                                palabra "Factura N° " que vino pegada desde el Excel) y dejar la numeración
+                                perfectamente
+                                limpia.</li>
+                            <li><strong>🔃 Ordenamiento Múltiple:</strong> Use el botón "Ordenar" para realizar cruces
+                                de
+                                datos avanzados. Puede crear múltiples niveles (Ej: Nivel 1: Proveedor, Nivel 2: Importe
+                                Total de Mayor a Menor) imitando el comportamiento de Excel.</li>
+                            <li><strong>🧮 Widget Flotante de Auditoría:</strong> Al tildar facturas (☑️) aparecerá un
+                                panel
+                                oscuro en la esquina de la pantalla. Éste sumará matemáticamente en tiempo real el
+                                Total,
+                                las Bases Imponibles y el Saldo Pendiente de su selección. Puede moverlo de lugar,
+                                minimizarlo o cerrarlo.</li>
+                            <li><strong>📗 Exportación Fiel a Excel:</strong> Al descargar sus facturas, el archivo
+                                resultante será un "espejo" exacto de lo que está viendo en pantalla (respetando sus
+                                búsquedas y filtros) e incluirá una columna indicando el "Estado" (Pagada, Parcial o
+                                Pendiente).</li>
+                        </ul>
+
+                        <h4>Reversión Estricta</h4>
+                        <p>Al final de la pantalla de importación verá el historial de cargas. Si subió un archivo por
+                            error, pulse el botón rojo "Revertir". Para proteger su contabilidad, el sistema
+                            <strong>bloqueará la reversión</strong> si detecta que alguna factura de ese lote ya fue
+                            utilizada en una Orden de Pago o Compensación.
+                        </p>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>📊 5. Propuesta de Pago (Cálculo Automático)</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Esta es la herramienta más potente del sistema. Analiza toda la deuda pendiente y calcula las
+                            retenciones automáticamente.</p>
+                        <ul>
+                            <li><strong>Análisis Inteligente:</strong> El sistema mira los pagos anteriores del mes para
+                                acumular la base imponible y restar el Mínimo No Imponible (MNI) correctamente.</li>
+                            <li><strong>Detalle (Ojo 👁️):</strong> Haga clic en el ojo para ver el desglose matemático:
+                                Base acumulada, alícuota aplicada, impuestos previos y el cálculo final.</li>
+                            <li><strong>Pago Masivo:</strong> Seleccione varios proveedores con los casilleros ☑️ y
+                                presione
+                                <strong>"💸 Pagar Marcados"</strong>. El botón le indicará la cantidad exacta de Órdenes
+                                de
+                                Pago que se generarán (Si es "Al día" será 1 por proveedor, si es "Por Factura" serán
+                                múltiples).
+                            </li>
+                            <li><strong>🛡️ Cinturón de Seguridad:</strong> Si el sistema aún está descargando y
+                                procesando
+                                el historial de un proveedor, mostrará una alerta amarilla de "Espere un momento..."
+                                para
+                                evitar que se generen retenciones erróneas por falta de datos. Además, el proceso masivo
+                                cuenta con un botón para cancelar a mitad de camino si detecta un error.</li>
+                            <li><strong>Nueva Columna "Dif. Base":</strong> Si un proveedor tiene diferencias de base
+                                pendientes (generadas por compensar anticipos anteriormente), aparecerá una columna
+                                extra.
+                                Puede tildarla para sumar/restar esa diferencia a la base imponible del mes en curso.
+                            </li>
+                            <li><strong>📗 Exportar Propuesta:</strong> Puede descargar un Excel con la simulación
+                                exacta de
+                                lo que ve en pantalla.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>🧮 6. Retención Manual (Pagos Parciales y Anticipos)</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Utilice esta pestaña para pagos específicos, cancelación de una sola factura, pagos parciales
+                            o
+                            entrega de anticipos.</p>
+                        <ul>
+                            <li><strong>Base Imponible Residual:</strong> Si desea pagar solo una parte de una factura,
+                                edite el importe en la columna "A Pagar". El sistema calculará automáticamente la
+                                proporción
+                                exacta de Base Imponible que corresponde a ese pago parcial, asegurando una tributación
+                                perfecta.</li>
+                            <li><strong>🧮 Calculadora Visual (Widget):</strong> Al ir tildando facturas, un panel verde
+                                flotante sumará y le detallará en la esquina de la pantalla las bases aplicables y el
+                                monto
+                                total a pagar.</li>
+                            <li><strong>Seguridad de Fecha:</strong> Al confirmar un pago exitosamente, el sistema
+                                vaciará
+                                automáticamente el campo "Fecha de Pago". Esto lo obliga a seleccionarla en la siguiente
+                                operación, previniendo la emisión de retenciones con fechas incorrectas por accidente.
+                            </li>
+                        </ul>
+
+                        <h4 style="color:#e65100; font-size:0.95rem; margin-top:15px; border-bottom:1px solid #ffe0b2;">
+                            ⚡
+                            Generar Anticipo (Pago a Cuenta sin Factura)</h4>
+                        <p style="font-size:0.9rem;">Si desea pagar un adelanto:</p>
+                        <ol style="font-size:0.9rem;">
+                            <li><strong>NO seleccione ninguna factura</strong> de la lista de arriba.</li>
+                            <li>Verá habilitada una sección naranja abajo llamada "Pago a Cuenta".</li>
+                            <li>Ingrese el <strong>Monto Bruto</strong> (dinero a entregar) y la <strong>Base
+                                    Imponible</strong> estimada para el cálculo de la retención.</li>
+                        </ol>
+
+                        <h4 style="color:#2e7d32; font-size:0.95rem; margin-top:15px; border-bottom:1px solid #c8e6c9;">
+                            🔄 Aplicar Diferencia de Base</h4>
+                        <p style="font-size:0.9rem;">Si el proveedor tiene saldo a favor/en contra por compensaciones
+                            anteriores:</p>
+                        <ul>
+                            <li>Aparecerá automáticamente un aviso (Verde o Naranja) debajo de la fecha.</li>
+                            <li>Marque la casilla <strong>"Aplicar Ajuste"</strong> para incorporarlo a la base
+                                imponible de este pago.</li>
+                            <li>Si decide NO tildar la casilla, el ajuste no afectará los números. Además, tiene dos
+                                botones auxiliares para gestionar el aviso:
+                                <ul>
+                                    <li style="margin-bottom: 5px;"><strong>👁️ Ocultar en este pago:</strong> Quita el
+                                        cartel visualmente de la pantalla para limpiar su área de trabajo, pero el saldo
+                                        se mantiene intacto y volverá a aparecer la próxima vez que le pague al
+                                        proveedor.</li>
+                                    <li><strong>✖ Descartar para siempre:</strong> Elimina el saldo pendiente de forma
+                                        definitiva. Para garantizar una auditoría perfecta, esta acción envía
+                                        automáticamente un movimiento compensatorio a la "Cta. Cte. de Bases" para dejar
+                                        asentado que el ajuste se llevó a cero manualmente.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>⚖️ 7. Compensaciones y Ajustes de Base</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Herramienta avanzada (disponible desde la pestaña "Facturas") para cancelar deuda utilizando
+                            los
+                            saldos a favor generados por Anticipos.</p>
+
+                        <h4>¿Cómo funciona? (Lógica FIFO)</h4>
+                        <p>El sistema ordena todo cronológicamente y utiliza el método "Primero Entrado, Primero
+                            Salido",
+                            cancelando la deuda más vieja con el saldo a favor más antiguo disponible.</p>
+
+                        <h4>🧠 Ajuste Automático de Base Imponible</h4>
+                        <p>Cuando usted paga un Anticipo, estima una base. Cuando llega la Factura real, la base puede
+                            ser
+                            distinta debido a conceptos no gravados.</p>
+                        <ul>
+                            <li><strong>El Problema:</strong> Si pagó un anticipo de $100 (Base $100) y lo usa para
+                                cancelar
+                                una factura de $100 (que tiene Base $150), faltarían $50 de base por tributar.</li>
+                            <li><strong>La Solución:</strong> Al confirmar la compensación, el sistema <strong>calcula
+                                    esa
+                                    diferencia matemáticamente</strong> y la guarda en la ficha del proveedor para
+                                aplicarla
+                                en el próximo pago que le realice.</li>
+                        </ul>
+
+                        <h4 style="margin-top:15px;">📄 Constancia de Compensación (PDF 360°)</h4>
+                        <p>El sistema genera automáticamente un PDF de 6 columnas de alto nivel contable. El mismo cruza
+                            e
+                            imprime: la Base Imponible de las facturas canceladas, la Base Imponible original del
+                            anticipo y
+                            la diferencia final generada en el proceso.</p>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>📅 8. Reportes Quincenales y SICORE</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Genere la información para presentar ante ARCA (SICORE) y controles internos.</p>
+                        <ul>
+                            <li><strong>Filtros:</strong> Seleccione Mes, Año y el <strong>Período</strong> deseado (1ra
+                                Quincena, 2da Quincena o Mes Completo).</li>
+                            <li><strong>Ver Resultados:</strong> Si elige "Mes Completo", el sistema separará
+                                visualmente la
+                                tabla mostrando Subtotales por Quincena y un Total General.</li>
+                            <li><strong>Detalle Oficial:</strong> Las grillas en pantalla y las exportaciones traducen
+                                automáticamente el código de ARCA al <strong>Tipo de Comprobante</strong> real (Ej:
+                                Factura
+                                A, Recibo) para facilitar la auditoría visual.</li>
+                            <li><strong>💾 Generar TXT SICORE:</strong> Descarga el archivo de texto con el formato
+                                oficial
+                                para importar en el aplicativo de ARCA.</li>
+                            <li><strong>📗 Exportar Excel:</strong> Descarga una planilla de cálculo con los datos en
+                                pantalla para papeles de trabajo.</li>
+                            <li><strong>📄 PDF (Reporte Visual):</strong> Genera un archivo con diseño formal para
+                                imprimir
+                                y archivar.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>⚖️ 9. Normativa Histórica (Vigencia)</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>El sistema es "Multivigencia". Esto significa que guarda el historial de cambios en las leyes
+                            impositivas a lo largo del tiempo.</p>
+                        <ul>
+                            <li><strong>Cálculo Retroactivo:</strong> Si usted carga un pago con fecha antigua (por
+                                ejemplo,
+                                para rectificar una DDJJ de meses anteriores), el sistema <strong>buscará y aplicará
+                                    automáticamente las escalas y mínimos que estaban vigentes exactamente en esa
+                                    fecha</strong>.</li>
+                            <li>Esto garantiza total seguridad frente a inspecciones sin importar cuándo emita la orden
+                                de
+                                pago.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>📄 10. Historial, Reimpresión y Auditoría</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Consulte todos los pagos realizados, revise auditorías y corrija comprobantes.</p>
+
+                        <h4 style="color:#2e7d32;">🗂️ Herramientas de Búsqueda y Orden</h4>
+                        <ul>
+                            <li><strong>Filtros:</strong> Puede buscar pagos específicos tipeando el CUIT o Razón Social
+                                en
+                                la barra superior, o ver los pagos anulados tildando "Ver Eliminados".</li>
+                            <li><strong>🔃 Ordenamiento Múltiple:</strong> Utilice el botón "Ordenar" para realizar
+                                cruces
+                                de datos (Ej: Nivel 1: Proveedor de A-Z, Nivel 2: Fecha de Pago más reciente). El
+                                sistema
+                                agrupará la información respetando siempre la estructura de las Órdenes de Pago y sus
+                                compensaciones internas.</li>
+                        </ul>
+
+                        <h4 style="color:#e65100; margin-top:15px;">📅 Numeración Oficial y Reinicio Anual</h4>
+                        <p>El sistema utiliza un estándar contable estructurado para la emisión de las <strong>Órdenes
+                                de Pago (OP)</strong> y <strong>Constancias de Retención</strong>:
+                            <strong>[Sucursal] - [Año] - [Número Secuencial]</strong> (Ej: 0000-2026-000001).
+                        </p>
+                        <ul>
+                            <li><strong>Independencia por Sucursal:</strong> Cada punto de emisión que configure en su
+                                Empresa llevará sus propios contadores de OPs y Retenciones de forma totalmente
+                                independiente.</li>
+                            <li><strong>Reinicio Automático:</strong> El sistema detecta automáticamente el cambio de
+                                año
+                                (cada 1 de Enero) y reinicia ambos contadores a 1, garantizando un archivo contable
+                                prolijo y evitando
+                                certificados duplicados en el aplicativo SICORE.</li>
+                        </ul>
+
+                        <h4 style="color:#0d47a1; margin-top:15px;">🖨️ PDF de Orden de Pago (Nivel Auditoría)</h4>
+                        <p>El comprobante fue diseñado para máxima transparencia contable e incluye:</p>
+                        <ul>
+                            <li>Una grilla detallada que expone la Base Imponible y el Monto de cada factura cancelada,
+                                cerrando con una fila sumatoria.</li>
+                            <li>Si se aplicaron Ajustes de Base (compensaciones), se desglosan en un renglón separado
+                                dentro
+                                del cálculo para justificar las diferencias.</li>
+                            <li><strong>Determinación del Impuesto:</strong> Muestra paso a paso la Base Acumulada, el
+                                descuento del MNI, la alícuota utilizada y las retenciones anteriores. Este cuadro se
+                                imprime incluso si la retención resultó en $0, sirviendo de comprobante fehaciente ante
+                                el
+                                proveedor.</li>
+                        </ul>
+
+                        <h4
+                            style="color:#0d47a1; margin-top:15px; border-bottom:1px solid #bbdefb; padding-bottom:5px;">
+                            🖨️ Impresión Masiva (En Bloque)</h4>
+                        <p>Para ahorrar tiempo y facilitar el trabajo de archivo físico, el sistema permite generar un
+                            único documento consolidado:</p>
+                        <ul>
+                            <li>Marque las casillas (☑️) de los pagos en la tabla.</li>
+                            <li>En la parte superior derecha aparecerán automáticamente los botones <strong>"🖨️
+                                    OPs"</strong> y <strong>"📄 Retenciones"</strong>.</li>
+                            <li>Haga clic en cualquiera de ellos y el sistema procesará y agrupará todos los
+                                comprobantes seleccionados en un <strong>solo archivo PDF de múltiples páginas</strong>.
+                                Esto evita descargar decenas de archivos sueltos y es ideal para enviar directo a la
+                                impresora con un solo clic.</li>
+                        </ul>
+
+                        <h4 style="margin-top:15px;">Acciones Individuales</h4>
+                        <ul>
+                            <li><strong>📄 Ret:</strong> Descarga la Constancia de Retención oficial de un solo pago.
+                            </li>
+                            <li><strong>✏️ Editar:</strong> Permite corregir números de OP, Certificado o datos de
+                                SICORE.
+                            </li>
+                            <li><strong>🗑️ Eliminar (Papelera) y ♻️ Restaurar:</strong> Los pagos pueden enviarse a la
+                                papelera (devolviendo el saldo a la factura) y restaurarse si fue un error. Si elimina
+                                un
+                                pago desde la papelera, el borrado es definitivo.</li>
+                            <li><strong>🛡️ Seguridad Cronológica:</strong> El sistema blinda su contabilidad bloqueando
+                                la
+                                eliminación o restauración de un pago si detecta operaciones posteriores de ese mismo
+                                proveedor que dependieron de sus saldos o bases imponibles.</li>
+                            <li><strong>👤 Trazabilidad de Operadores:</strong> En la tabla de Historial, al pasar el
+                                cursor sobre el ícono de usuario 👤 en cada Orden de Pago, podrá ver el email del
+                                operador que generó dicho documento. Esto permite auditar quién procesó cada pago en
+                                estudios con múltiples colaboradores.</li>
+                        </ul>
+
+                        <div
+                            style="background:#e8f5e9; padding:10px; border-radius:5px; margin-top:15px; border:1px solid #c8e6c9;">
+                            <h5 style="margin:0 0 5px 0; color:#2e7d32;">💡 Rendición de Gastos</h5>
+                            <p style="font-size:0.9rem; margin:0; color:#444;">
+                                Aunque no lleve contabilidad formal, la Orden de Pago (OP) del sistema es ideal como
+                                comprobante de egreso de caja para rendir cuentas a terceros o justificar salidas de
+                                dinero.
+                            </p>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="history-group">
+                    <summary>⚖️ 11. Consecuencias Legales y Sanciones por No Retener</summary>
+                    <div style="padding:15px; color:#444; line-height: 1.6;">
+                        <p>Actuar como Agente de Retención no es optativo, es una carga pública impuesta por el Estado.
+                            Ignorar esta obligación o cometer errores en su aplicación conlleva gravísimas consecuencias
+                            patrimoniales y penales bajo dos normativas principales:</p>
+
+                        <h4
+                            style="color:#d32f2f; margin-top:15px; border-bottom:1px solid #ffcdd2; padding-bottom:5px;">
+                            1. Ley de Procedimiento Tributario (Ley 11.683)</h4>
+                        <p>Esta normativa castiga la conducta del agente a través de dos artículos fundamentales:</p>
+
+                        <ul style="margin-bottom: 15px;">
+                            <li style="margin-bottom: 10px;">
+                                <strong>Multa por Omisión (Art. 45):</strong> Aplica cuando usted paga una factura y "se
+                                olvida" o decide no retener el impuesto. La multa es directamente proporcional al daño,
+                                multiplicando su deuda.<br>
+                                <div
+                                    style="background:#f5f5f5; padding:8px; border-left:3px solid #d32f2f; font-style:italic; font-size:0.85rem; margin-top:5px;">
+                                    📜 Texto de la Ley: "Será sancionado con una multa del ciento por ciento (100%) del
+                                    gravamen dejado de pagar, retener o percibir oportunamente, siempre que no
+                                    corresponda la aplicación del artículo 46 y en tanto no exista error excusable..."
+                                </div>
+                            </li>
+                            <li>
+                                <strong>Multa por Defraudación / Apropiación (Art. 48):</strong> Es el escenario más
+                                severo. Aplica cuando usted sí le descontó el dinero al proveedor en el pago, pero no lo
+                                depositó a favor de ARCA (AFIP) a su vencimiento. Se tipifica como retención indebida de
+                                fondos de terceros.<br>
+                                <div
+                                    style="background:#f5f5f5; padding:8px; border-left:3px solid #b71c1c; font-style:italic; font-size:0.85rem; margin-top:5px;">
+                                    📜 Texto de la Ley: "Serán reprimidos con multa de dos (2) a seis (6) veces el
+                                    importe del tributo retenido o percibido, los agentes de retención o percepción que
+                                    lo mantengan en su poder, después de vencidos los plazos en que debieran
+                                    ingresarlo."
+                                </div>
+                            </li>
+                        </ul>
+
+                        <h4 style="color:#0d47a1; border-bottom:1px solid #bbdefb; padding-bottom:5px;">2. Ley de
+                            Impuesto a las Ganancias (T.O. 2019)</h4>
+                        <p>Más allá de las multas procedimentales, la Ley de Ganancias castiga la falta de retención
+                            atacando de lleno la rentabilidad de su empresa a través de la <strong>Impugnación del Gasto
+                                (Art. 43, ex Art. 40)</strong>.</p>
+                        <ul>
+                            <li><strong>El Castigo Impositivo:</strong> Si usted paga un servicio oneroso y omite actuar
+                                como agente, la autoridad fiscal está facultada a "impugnar" (eliminar) esa factura
+                                entera de su balance fiscal. Como resultado, su empresa simulará tener una ganancia
+                                mayor a la real y terminará pagando hasta un 35% de Impuesto a las Ganancias sobre un
+                                dinero que, en la realidad, ya se gastó.</li>
+                            <li>
+                                <div
+                                    style="background:#e3f2fd; padding:8px; border-left:3px solid #0d47a1; font-style:italic; font-size:0.85rem; margin-top:5px;">
+                                    📜 Fundamento Legal (Validado por CSJN en fallo "San Juan S.A."): La normativa
+                                    establece la facultad expresa del fisco para "impugnar la deducción del gasto,
+                                    cuando sobre el mismo debió actuarse como agente de retención y no se cumplió con
+                                    esa obligación".
+                                </div>
+                            </li>
+                        </ul>
+
+                        <div
+                            style="background:#fff3e0; padding:10px; border-radius:5px; margin-top:15px; border:1px solid #ffe0b2;">
+                            <p style="margin:0; font-size:0.9rem; color:#e65100;"><strong>💡 Conclusión
+                                    Experta:</strong> El uso continuo de <strong>RetenGan 830</strong> actúa como un
+                                blindaje legal preventivo para su empresa, eliminando el riesgo de contingencias por
+                                errores de cálculo manual, omisiones de aplicación u olvidos de depósito.</p>
+                        </div>
+                    </div>
+                </details>
+
+            </div>
+            <div style="margin-top:20px; text-align:center; font-size:0.9rem; color:#666;">
+                <p><em>RetenGan 830 - Sistema de Gestión de Retenciones Cloud</em></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-admin" class="view">
+
+        <div class="card" style="border-left-color: #ffd700;" id="adminConfigContainer">
+            <h3>⚙️ Parámetros Impositivos (Ganancias)</h3>
+            
+            <div style="background:#e3f2fd; padding:15px; border-radius:5px; margin-bottom:15px; border:1px solid #90caf9;">
+                <label style="color:#0d47a1; font-weight:bold;">Seleccione Año a Configurar:</label>
+                <select id="adminYearSelect" class="swal2-input" style="margin-top:5px; height:40px; width: 100%;">
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                </select>
+                <button class="btn btn-success" style="margin-top:10px; width:100%;" onclick="loadAdminTaxParameters()">Cargar Parámetros del Año</button>
+            </div>
+
+            <details open>
+                <summary style="font-weight:bold; color:#d32f2f;">Deducciones Personales (Art. 30)</summary>
+                <div style="padding:10px; background:#f9f9f9; border: 1px solid #ccc; border-radius: 5px; margin-top: 5px;">
+                    <div class="row-inputs">
+                        <div style="flex:1"><label>Ganancia No Imponible (MNI):</label><input type="number" id="adminDeductionMni"></div>
+                        <div style="flex:1"><label>Cónyuge:</label><input type="number" id="adminDeductionSpouse"></div>
+                    </div>
+                    <div class="row-inputs">
+                        <div style="flex:1"><label>Hijo/a:</label><input type="number" id="adminDeductionChild"></div>
+                        <div style="flex:1"><label>Deducción Especial:</label><input type="number" id="adminDeductionSpecial"></div>
+                    </div>
+                </div>
+            </details>
+
+            <details style="margin-top:10px;" open>
+                <summary style="cursor:pointer; font-weight:bold; color:#e65100;">📏 Escala del Impuesto (Art. 94)</summary>
+                <div style="margin-top:10px; padding:10px; background:#fff3e0; border-radius:5px;">
+                    <div class="table-container">
+                        <table id="scaleTableEditor">
+                            <thead>
+                                <tr>
+                                    <th>De ($)</th>
+                                    <th>A ($)</th>
+                                    <th>Fijo ($)</th>
+                                    <th>Alícuota (%)</th>
+                                    <th>Sobre Excedente ($)</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn-sm btn-success" onclick="addScaleRow()" style="margin-top:5px;">+ Agregar Tramo</button>
+                </div>
+            </details>
+
+            <button class="btn btn-primary" style="margin-top: 15px; width: 100%; font-size: 1.1rem; padding: 10px;" onclick="saveAdminTaxParameters()">💾 Guardar Todos los Parámetros del Año</button>
+        </div>
+
+        <div class="card" style="border-left-color: #2e7d32; background: #e8f5e9;">
+            <h3>💲 Precios de Suscripción</h3>
+            <p style="font-size:0.8rem; color:#666;">Estos valores actualizan la tabla de precios que ven los usuarios
+                al intentar pagar.</p>
+            <div style="display:flex; gap:10px; align-items:flex-end;">
+                <div style="flex:1">
+                    <label>Precio Base (5 Emp):</label>
+                    <input type="number" id="cfgPriceBase" placeholder="22000" style="margin:0;">
+                </div>
+                <div style="flex:1">
+                    <label>Precio Adicional (+5 Emp):</label>
+                    <input type="number" id="cfgPriceExtra" placeholder="8000" style="margin:0;">
+                </div>
+                <button class="btn btn-success" style="width:auto;" onclick="savePricingConfig()">💾 Actualizar
+                    Precios</button>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color: #333;">
+            <h3>⚖️ Editor de Términos y Condiciones</h3>
+            <p style="font-size:0.8rem; color:#666;">Al guardar una nueva versión, <strong>todos los usuarios</strong>
+                serán obligados a aceptar nuevamente al iniciar sesión.</p>
+
+            <div style="display:flex; gap:10px; margin-bottom:5px;">
+                <div style="flex:1">
+                    <label>Versión Actual:</label>
+                    <input type="number" id="admTermsVer" placeholder="1" style="font-weight:bold;">
+                </div>
+                <div style="flex:3; display:flex; align-items:flex-end;">
+                    <button class="btn btn-primary" onclick="saveTermsConfig()">💾 Publicar Nueva Versión</button>
+                </div>
+            </div>
+            <textarea id="admTermsText"
+                style="width:100%; height:200px; padding:10px; border:1px solid #ccc; border-radius:5px; font-family:monospace;"
+                placeholder="Escriba aquí los términos..."></textarea>
+        </div>
+
+        <div class="card" style="border-left-color: red;">
+            <h3>Panel Usuarios</h3>
+            <button class="btn btn-sec" onclick="loadAdminData()">🔄 Actualizar Lista</button>
+            <div id="adminUserList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card" style="border-left-color: #1976d2; background: #e3f2fd;">
+            <h3>📥 Restaurar Backup a Usuario</h3>
+            <p style="font-size:0.9rem; color:#555;">Sube un archivo .JSON y asígnalo a una cuenta de usuario.</p>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="btn btn-primary"
+                    onclick="document.getElementById('adminRestoreFile').click()">Seleccionar JSON</button>
+                <input type="file" id="adminRestoreFile" accept=".json" style="display:none;"
+                    onchange="adminRestoreBackup(this)">
+            </div>
+        </div>
+        <div class="card" style="border-left-color: #e91e63;">
+            <h3>📢 Mensajes del Sistema (Broadcast)</h3>
+            <p style="font-size:0.85rem; color:#666;">Estos mensajes aparecerán a todos los usuarios al ingresar.</p>
+
+            <div style="background:#fce4ec; padding:10px; border-radius:5px; margin-bottom:15px;">
+                <input id="sysMsgTitle" placeholder="Título del Mensaje (Ej: Mantenimiento)"
+                    style="font-weight:bold; width:100%; padding:10px; border:1px solid #ccc; border-radius:5px; margin-bottom:5px;">
+                <textarea id="sysMsgBody" rows="3"
+                    style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px; font-family:inherit; margin-bottom:5px;"
+                    placeholder="Cuerpo del mensaje..."></textarea>
+                <input id="sysMsgTarget" placeholder="Email destino (Opcional - Dejar vacío para Global)"
+                    style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px; margin-bottom:5px;">
+                <label
+                    style="display:flex; align-items:center; gap:5px; margin-bottom:10px; font-size:0.85rem; color:#444; cursor:pointer;">
+                    <input type="checkbox" id="sysMsgCollab" style="margin:0;"> Mostrar también a sus colaboradores (al
+                    entrar a sus empresas)
+                </label>
+                <button class="btn btn-primary" onclick="publishSystemMessage()" style="background:#c2185b;">Publicar
+                    Mensaje</button>
+            </div>
+
+            <h4>Mensajes Activos</h4>
+            <div id="activeMessagesList"></div>
+        </div>
+    </div>
+
+    <div id="modalUserOptions" class="modal">
+        <div class="modal-content" style="max-width:350px; text-align:center;">
+            <span class="close-btn" onclick="closeModal('modalUserOptions')">&times;</span>
+            <h3 style="color:#0d47a1;">Mi Cuenta</h3>
+            <p id="modalUserEmail" style="font-weight:bold; margin-bottom:5px;">...</p>
+            <p id="modalUserDaysLeft" style="font-size:0.9rem; margin-top:0; margin-bottom:15px;"></p>
+            <button class="btn btn-warning" onclick="installApp()"
+                style="margin-bottom:10px; background:#ff9800; border:none; color:white; width:100%;">📲 Instalar
+                App</button>
+            <button class="btn btn-primary" onclick="openPayModal(); closeModal('modalUserOptions');"
+                style="margin-bottom:10px; width:100%;">Ver Plan / Mejorar / Pagar</button>
+            <button class="btn btn-sec" onclick="logout()" style="margin-bottom:20px; width:100%;">Cerrar
+                Sesión</button>
+            <hr>
+            <div style="background:#ffebee; padding:10px; border-radius:5px;">
+                <p style="color:#d32f2f; font-size:0.8rem; margin:0 0 5px 0;">Zona de Peligro</p>
+                <button class="btn btn-danger" onclick="deleteOwnAccount()" style="width:100%;">ELIMINAR MI
+                    CUENTA</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalPay" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close-btn" onclick="closeModal('modalPay')">&times;</span>
+            <h3 style="color:#0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 10px;">Suscripción PRO</h3>
+
+            <div style="background:#f5f5f5; padding:15px; border-radius:8px; margin-bottom:20px; font-size:0.9rem;">
+                <p style="margin-top:0;"><strong>Elegí el plan según la cantidad de empresas que necesites
+                        gestionar.</strong></p>
+
+                <table style="width:100%; border-collapse:collapse; margin-top:10px; background:white;">
+                    <thead>
+                        <tr style="background:#e3f2fd; color:#0d47a1;">
+                            <th style="padding:8px; text-align:left;">Plan (Capacidad)</th>
+                            <th style="padding:8px; text-align:right;">Valor Mensual</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricingTableBody">
+                    </tbody>
+                </table>
+
+                <div
+                    style="margin-top: 15px; padding: 10px; background: white; border-radius: 5px; border: 1px solid #e0e0e0;">
+                    <ul style="text-align:left; margin: 0; color:#555; list-style:none; padding:0; font-size: 0.9rem;">
+                        <li style="margin-bottom:5px;">✅ <b>Multi-Empresa:</b> Gestiona todas tus CUITs.</li>
+                        <li style="margin-bottom:5px;">✅ <b>Sin Publicidad:</b> Interfaz limpia.</li>
+                        <li style="margin-bottom:5px; color:#d32f2f;">⚡ <b>Cupo Mensual:</b> 300 comprobantes por
+                            empresa.</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background:#fff3e0; color:#e65100; font-size:0.8rem; padding:8px; border-radius:4px; margin-top:10px;">
+                    ℹ️ El límite es acumulativo. <br>Ej: Plan 10 Empresas = 3.000 comprobantes/mes en total.
+                </div>
+
+                <p style="font-size:0.85rem; color:#666; margin-top:10px; font-style:italic;">
+                    * Costo Base (5 Emp): <strong id="txtPriceBase">...</strong> | Adicional (+5 Emp): <strong
+                        id="txtPriceExtra">...</strong>
+                </p>
+
+                <hr style="margin:15px 0;">
+
+                <p><strong>¿Cómo activar tu suscripción?</strong></p>
+                <ol style="margin-left:15px; padding:0; text-align:left;">
+                    <li>Realiza el pago mediante transferencia a la cuenta que se detalla más abajo.</li>
+                    <li>Completa el formulario informando tu pago y subiendo el comprobante.</li>
+                    <li><strong>¡Listo!</strong> Procesaremos tu pago y activaremos tu plan en el sistema.</li>
+                </ol>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:15px; margin-bottom:20px;">
+
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; border: 1px solid #90caf9;">
+                    <h4 style="margin: 0 0 10px 0; color: #0d47a1; display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.2rem;">🏦</span> 1. Datos para Transferencia
+                    </h4>
+
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; background: #fff; padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc;">
+                        <div>
+                            <span style="font-size: 0.75rem; color: #666; display: block; font-weight: bold;">Alias
+                                (MercadoPago)</span>
+                            <strong style="font-size: 1.1rem; color: #333;">diegomattei.mp</strong>
+                        </div>
+                        <button class="btn btn-sm btn-sec" onclick="copyToClipboard('diegomattei.mp', 'Alias')"
+                            style="width: auto; background: #bbdefb; color: #0d47a1; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">📋
+                            Copiar</button>
+                    </div>
+
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; background: #fff; padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc;">
+                        <div>
+                            <span style="font-size: 0.75rem; color: #666; display: block; font-weight: bold;">CVU</span>
+                            <strong style="font-size: 1rem; color: #333;">0000003100053495343112</strong>
+                        </div>
+                        <button class="btn btn-sm btn-sec" onclick="copyToClipboard('0000003100053495343112', 'CVU')"
+                            style="width: auto; background: #bbdefb; color: #0d47a1; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">📋
+                            Copiar</button>
+                    </div>
+
+                    <div
+                        style="font-size: 0.85rem; color: #444; background: #fff; padding: 10px 12px; border-radius: 5px; border: 1px solid #ccc;">
+                        <p style="margin: 0 0 5px 0;"><strong>Titular:</strong> Diego Gerardo Mattei</p>
+                        <p style="margin: 0;"><strong>CUIT:</strong> 24-29540526-7</p>
+                    </div>
+                </div>
+
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSegKZDZ2nCqDHGxR1UkPmvOp2ruK9330xrg38xTzsR-IXEmuw/viewform?usp=publish-editor"
+                    target="_blank" class="btn btn-success"
+                    style="background:#673ab7; border:none; text-align:center; text-decoration:none; display:block; padding:12px; font-weight:bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    2. Informar Pago y Subir Comprobante
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalSimulation" class="modal">
+        <div class="modal-content" style="max-width:800px;"><span class="close-btn"
+                onclick="closeModal('modalSimulation')">&times;</span>
+            <h3 style="color:#0d47a1;">📊 Simulación de Retenciones</h3>
+            <p>Cálculo estimado sobre facturas NUEVAS + Acumulado Mes.</p>
+            <div class="table-container">
+                <table id="simTable" class="compact-table">
+                    <thead>
+                        <tr>
+                            <th>Proveedor</th>
+                            <th>Régimen</th>
+                            <th>Acum. Mes</th>
+                            <th>+ Base Nueva</th>
+                            <th>= Total</th>
+                            <th>Ret. Estimada</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div><button class="btn btn-primary" onclick="closeModal('modalSimulation')"
+                style="margin-top:15px;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalTerms" class="modal" style="z-index: 9999; background: rgba(0,0,0,0.85);">
+        <div class="modal-content" style="max-width: 800px; border-left: 5px solid #d32f2f;">
+            <h2 style="color:#d32f2f; margin-top:0;">📜 Actualización de Términos</h2>
+            <p>Para continuar utilizando <strong>RetenGan 830</strong>, debe leer y aceptar los nuevos Términos y
+                Condiciones.</p>
+
+            <div id="termsTextDisplay" style="
+                background: #f9f9f9; 
+                padding: 15px; 
+                height: 300px; 
+                overflow-y: scroll; 
+                border: 1px solid #ccc; 
+                font-size: 0.85rem; 
+                margin-bottom: 20px; 
+                white-space: pre-wrap;
+                text-align: left;
+            ">Cargando términos...</div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn btn-sec" onclick="logout()" style="width:auto;">Rechazar y Salir</button>
+                <button class="btn btn-primary" onclick="acceptTerms()" style="width:auto; background:#2e7d32;">✅ He
+                    leído y Acepto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalNewCompany" class="modal">
+        <div class="modal-content"><span class="close-btn" onclick="closeModal('modalNewCompany')">&times;</span>
+            <h3>Nueva Empresa</h3>
+            <label>Razón Social:</label>
+            <input id="newCoName" placeholder="Razón Social">
+
+            <div style="display:flex; gap:10px;">
+                <div style="flex:2;">
+                    <label>CUIT:</label>
+                    <input id="newCoCuit" placeholder="CUIT">
+                </div>
+                <div style="flex:1;">
+                    <label>Sucursal:</label>
+                    <input id="newCoBranch" placeholder="0000" maxlength="4">
+                </div>
+            </div>
+
+            <label>Agente:</label>
+            <select id="newCoAgentCat" class="select-long"></select>
+
+            <label>Domicilio Fiscal (Para Certificado)</label>
+            <input id="newCoAddress" placeholder="Ej: Av. San Martín 1234, Mendoza">
+
+            <button class="btn btn-primary" style="margin-top: 15px;" onclick="createCompany()">Crear</button>
+        </div>
+    </div>
+    <div id="modalEditCompany" class="modal">
+        <div class="modal-content"><span class="close-btn" onclick="closeModal('modalEditCompany')">&times;</span>
+            <h3>Editar Empresa</h3>
+            <label>Razón Social:</label>
+            <input id="editCoName">
+            <div style="display:flex; gap:10px;">
+                <div style="flex:2;">
+                    <label>CUIT:</label>
+                    <input id="editCoCuit">
+                </div>
+                <div style="flex:1;">
+                    <label>Sucursal:</label>
+                    <input id="compBranch" placeholder="0000" maxlength="4">
+                </div>
+            </div>
+            <label>Agente:</label>
+            <select id="editCoAgentCat" class="select-long"></select>
+
+            <label>Domicilio Fiscal (Para Certificado)</label>
+            <input id="editCoAddress" placeholder="Ej: Av. San Martín 1234, Mendoza">
+
+            <button class="btn btn-primary" onclick="saveCompanyData()">Guardar</button>
+        </div>
+    </div>
+    <div id="modalNewSupplier" class="modal">
+        <div class="modal-content"><span class="close-btn" onclick="closeModal('modalNewSupplier')">&times;</span>
+            <h3>Proveedor</h3><input id="newSupName" placeholder="Razón Social (Máx 20)" maxlength="20"><input
+                id="newSupCuit" placeholder="CUIT"><select id="newSupCond">
+                <option value="RI">Responsable Inscripto</option>
+                <option value="NI">No Inscripto / Otro</option>
+            </select><select id="newSupSubjectCat" class="select-long"></select><select id="newSupDefaultRegime"
+                class="select-long"></select>
+            <hr>
+            <h4>Domicilio</h4>
+            <input id="supStreet" placeholder="Calle (Máx 20)" maxlength="20">
+            <input id="supNum" placeholder="N°">
+            <input id="supFloor" placeholder="Piso">
+            <input id="supUnit" placeholder="Dpto">
+            <input id="supZip" placeholder="Código Postal (Máx 8)" maxlength="8">
+            <input id="supCity" placeholder="Localidad (Máx 20)" maxlength="20">
+            <select id="supProv"
+                style="margin-bottom: 10px; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;"></select>
+            <button class="btn btn-primary" onclick="addManualSupplier()">Guardar</button>
+        </div>
+    </div>
+    <div id="modalSupplierDebt" class="modal">
+        <div class="modal-content"><span class="close-btn" onclick="closeModal('modalSupplierDebt')">&times;</span>
+            <h3>Deuda</h3>
+            <h4 id="debtSupName"></h4>
+            <div class="table-container">
+                <table id="debtTable">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Comp</th>
+                            <th>Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div style="text-align:right;">Total: $<span id="debtTotal"></span></div>
+        </div>
+    </div>
+    <div id="modalShare" class="modal">
+        <div class="modal-content"><span class="close-btn" onclick="closeModal('modalShare')">&times;</span>
+            <h3>Acceso</h3><input id="shareEmail" placeholder="Email"><button class="btn btn-primary"
+                onclick="inviteUser()">Invitar</button>
+            <div id="membersList"></div>
+        </div>
+    </div>
+    <div id="modalAdminInspect" class="modal">
+        <div class="modal-content" style="max-width: 700px;"><span class="close-btn"
+                onclick="closeModal('modalAdminInspect')">&times;</span>
+            <h3 id="inspectUserTitle" style="color:#d32f2f;">Detalle</h3>
+
+            <div
+                style="background:#e3f2fd; padding:10px; margin-top:10px; margin-bottom:15px; border-radius:5px; border:1px solid #90caf9;">
+                <h4 style="margin:0 0 5px 0; color:#0d47a1;">Suscripción y Plan</h4>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:120px;">
+                        <label style="font-size:0.8rem; color:#0d47a1; margin-bottom:2px; display:block;">Vence:</label>
+                        <input type="date" id="adminEditValidUntil" style="margin:0; padding:5px; width:100%;">
+                    </div>
+                    <div style="flex:0.5; min-width:80px;">
+                        <label style="font-size:0.8rem; color:#0d47a1; margin-bottom:2px; display:block;">Límite
+                            Emp:</label>
+                        <input type="number" id="adminEditPlanLimit" style="margin:0; padding:5px; width:100%;"
+                            title="Cantidad máxima de empresas">
+                    </div>
+                    <div style="flex:0.8; min-width:110px;">
+                        <label style="font-size:0.8rem; color:#2e7d32; margin-bottom:2px; display:block;">Fecha
+                            Pago:</label>
+                        <input type="date" id="adminPaymentDate" style="margin:0; padding:5px; width:100%;">
+                    </div>
+                    <div style="flex:1; min-width:100px;">
+                        <label style="font-size:0.8rem; color:#2e7d32; margin-bottom:2px; display:block;">Monto
+                            ($):</label>
+                        <input type="number" id="adminPaymentAmount" placeholder="Ej: 22000"
+                            style="margin:0; padding:5px; width:100%;">
+                    </div>
+                    <div style="flex:1.5; min-width:120px;">
+                        <label style="font-size:0.8rem; color:#2e7d32; margin-bottom:2px; display:block;">Detalle /
+                            Ref:</label>
+                        <input type="text" id="adminPaymentNote" placeholder="Ej: MercadoPago..."
+                            style="margin:0; padding:5px; width:100%;">
+                    </div>
+                    <div style="display:flex; align-items:flex-end; padding-bottom: 2px;">
+                        <button class="btn btn-primary btn-sm" onclick="adminUpdateSubscription()">Guardar</button>
+                    </div>
+                </div>
+            </div>
+
+            <details style="margin-top:15px; margin-bottom: 20px;">
+                <summary
+                    style="cursor:pointer; font-weight:bold; color:#2e7d32; border-bottom:2px solid #2e7d32; padding-bottom:5px; outline:none;">
+                    Historial de Pagos (Cta. Cte.)
+                </summary>
+                <div class="table-container" style="max-height: 150px; overflow-y: auto; margin-top: 10px;">
+                    <table id="tblAdminPayments" class="compact-table" style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th>Fecha Pago</th>
+                                <th>Detalle</th>
+                                <th>Extendió hasta</th>
+                                <th style="text-align:right;">Monto</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </details>
+
+            <h4 style="border-bottom:2px solid #0d47a1;">Propias</h4>
+            <div class="table-container">
+                <table id="tblOwned">
+                    <thead>
+                        <tr>
+                            <th>Emp</th>
+                            <th>CUIT</th>
+                            <th>ID</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <h4 style="border-bottom:2px solid #ff9800; margin-top:20px;">Compartidas</h4>
+            <div class="table-container">
+                <table id="tblShared">
+                    <thead>
+                        <tr>
+                            <th>Emp</th>
+                            <th>Dueño</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div style="background:#ffebee; padding:10px; margin-top:20px; border-radius:5px;"><input
+                    id="adminAssignCoId" placeholder="ID Empresa"><button class="btn btn-danger"
+                    onclick="adminAssignUser()">Asignar</button></div>
+        </div>
+    </div>
+
+    <div id="modalPaymentDetail" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="closeModal('modalPaymentDetail')">&times;</span>
+            <h3 style="color:#0d47a1;">🔍 Detalle del Pago</h3>
+            <div style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:10px;">
+                <p style="margin:0;"><strong>Proveedor:</strong> <span id="detSupplier">...</span></p>
+                <p style="margin:0;"><strong>Fecha:</strong> <span id="detDate">...</span></p>
+                <p style="margin:0; font-size:0.85rem; color:#666;" id="detRegime">...</p>
+            </div>
+
+            <h4 style="margin:0 0 5px 0; color:#1565c0;">Cálculo de Retención</h4>
+            <div class="sim-box" style="display:block; margin-bottom:15px;">
+                <div class="sim-grid">
+                    <div class="sim-item"><span>Base Acumulada Mes</span><strong id="detAccumBase">$0.00</strong></div>
+                    <div class="sim-item"><span>+ Base de este Pago</span><strong id="detBaseThis">$0.00</strong></div>
+                    <div class="sim-item" style="grid-column: span 2; border-top:1px dashed #ccc;"><span>= Total Sujeto
+                            a Ret.</span><strong id="detBaseTotal">$0.00</strong></div>
+
+                    <div class="sim-item"><span>MNI (Mínimo)</span><strong id="detMNI"
+                            style="color:#d32f2f;">-$0.00</strong></div>
+                    <div class="sim-item"><span>Base Imponible Neta</span><strong id="detBaseNet">$0.00</strong></div>
+
+                    <div class="sim-item"><span>Impuesto Total</span><strong id="detTaxFull">$0.00</strong></div>
+                    <div class="sim-item"><span>- Retenciones Anteriores</span><strong id="detAccumRet"
+                            style="color:#d32f2f;">-$0.00</strong></div>
+
+                    <div class="sim-item" style="grid-column: span 2; background:#fff3e0; padding:5px;">
+                        <span style="color:#e65100">Retención Final:</span>
+                        <strong id="detFinalRet" style="font-size:1.1rem; color:#e65100;">$0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="margin:0 0 5px 0;">Facturas Canceladas</h4>
+            <div class="table-container" style="max-height: 150px; overflow-y:auto; border:1px solid #eee;">
+                <table class="compact-table" id="detItemsTable" style="width:100%;">
+                    <thead>
+                        <tr style="background:#eee;">
+                            <th>Comprobante</th>
+                            <th style="text-align:right;">Pagado</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalQuincenaDetail" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-btn" onclick="closeModal('modalQuincenaDetail')">&times;</span>
+            <h3 id="quincenaDetailTitle" style="color:#0d47a1;">Detalle Quincena</h3>
+
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table id="quincenaDetailTable" class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Proveedor</th>
+                            <th>Comp.</th>
+                            <th>Régimen</th>
+                            <th style="text-align:right;">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div style="margin-top:10px; text-align:right;">
+                <button class="btn btn-primary" onclick="closeModal('modalQuincenaDetail')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCtaCteTotales" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-btn" onclick="closeModal('modalCtaCteTotales')">&times;</span>
+            <h3 id="ctaCteTotalesTitle" style="color:#0d47a1;">Cuenta Corriente</h3>
+
+            <div
+                style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label style="font-weight:bold; font-size:0.85rem;">Desde:</label>
+                <input type="date" id="filtCtaCteTotFrom" style="margin:0; padding:5px; font-size:0.85rem;">
+                <label style="font-weight:bold; font-size:0.85rem;">Hasta:</label>
+                <input type="date" id="filtCtaCteTotTo" style="margin:0; padding:5px; font-size:0.85rem;">
+                <button class="btn btn-sm btn-sec" onclick="applyCtaCteFilter('totales')">🔍 Filtrar</button>
+                <button class="btn btn-sm btn-danger" onclick="clearCtaCteFilter('totales')">✖ Limpiar</button>
+            </div>
+
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table id="ctaCteTotalesTable" class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th style="text-align:right;">Debe (+)</th>
+                            <th style="text-align:right;">Haber (-)</th>
+                            <th style="text-align:right;">Saldo Neto</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-success btn-sm" onclick="exportCtaCteTotalesExcel()">📗 Excel</button>
+                    <button class="btn btn-danger btn-sm" onclick="exportCtaCteTotalesPDF()">📄 PDF</button>
+                </div>
+                <button class="btn btn-primary btn-sm" style="width: auto; padding: 5px 15px;"
+                    onclick="closeModal('modalCtaCteTotales')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCtaCteBases" class="modal">
+        <div class="modal-content" style="max-width: 750px;">
+            <span class="close-btn" onclick="closeModal('modalCtaCteBases')">&times;</span>
+            <h3 id="ctaCteBasesTitle" style="color:#e65100;">Cta. Corriente de Bases</h3>
+            <p style="font-size:0.85rem; color:#666; margin-top:0;">Historial cronológico de diferencias generadas por
+                compensaciones y consumidas en pagos.</p>
+
+            <div
+                style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label style="font-weight:bold; font-size:0.85rem;">Desde:</label>
+                <input type="date" id="filtCtaCteBasFrom" style="margin:0; padding:5px; font-size:0.85rem;">
+                <label style="font-weight:bold; font-size:0.85rem;">Hasta:</label>
+                <input type="date" id="filtCtaCteBasTo" style="margin:0; padding:5px; font-size:0.85rem;">
+                <button class="btn btn-sm btn-sec" onclick="applyCtaCteFilter('bases')">🔍 Filtrar</button>
+                <button class="btn btn-sm btn-danger" onclick="clearCtaCteFilter('bases')">✖ Limpiar</button>
+            </div>
+
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table id="ctaCteBasesTable" class="compact-table" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th style="text-align:right; color:#e65100;" title="Diferencia a favor de la Empresa">A
+                                Favor Empresa (+)</th>
+                            <th style="text-align:right; color:#2e7d32;" title="Diferencia consumida o a favor de ARCA">
+                                A Favor ARCA (-)</th>
+                            <th style="text-align:right;">Saldo Acum.</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-success btn-sm" onclick="exportCtaCteBasesExcel()">📗 Excel</button>
+                    <button class="btn btn-danger btn-sm" onclick="exportCtaCteBasesPDF()">📄 PDF</button>
+                </div>
+                <button class="btn btn-primary btn-sm" style="width: auto; padding: 5px 15px;"
+                    onclick="closeModal('modalCtaCteBases')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalSupplierHelp" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close-btn" onclick="closeModal('modalSupplierHelp')">&times;</span>
+            <h3 style="color:#0d47a1;">Tablas de Referencia para Excel</h3>
+            <p style="font-size:0.9rem;">Utilice estos códigos para completar las columnas del Excel de Proveedores.</p>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; max-height:400px; overflow-y:auto;">
+
+                <div style="flex:1; min-width:250px;">
+                    <h5 style="background:#e3f2fd; padding:5px;">Col: COD_CONDICION</h5>
+                    <table class="compact-table">
+                        <thead>
+                            <tr>
+                                <th>Cód</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="helpTableCond"></tbody>
+                    </table>
+                </div>
+
+                <div style="flex:1; min-width:250px;">
+                    <h5 style="background:#e8f5e9; padding:5px;">Col: CAT_SUJETO</h5>
+                    <table class="compact-table">
+                        <thead>
+                            <tr>
+                                <th>Letra</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="helpTableCat"></tbody>
+                    </table>
+                </div>
+
+                <div style="flex:1; min-width:300px;">
+                    <h5 style="background:#fff3e0; padding:5px;">Col: COD_REGIMEN</h5>
+                    <table class="compact-table">
+                        <thead>
+                            <tr>
+                                <th>Cód</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="helpTableReg"></tbody>
+                    </table>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:15px;"
+                onclick="closeModal('modalSupplierHelp')">Cerrar</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+
+    <div id="modalCompensate" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="closeModal('modalCompensate')">&times;</span>
+            <h3 style="color:#2e7d32;">⚖️ Compensar Anticipos</h3>
+            <p>Seleccione un saldo a favor para cancelar las facturas marcadas.</p>
+
+            <div style="background:#f5f5f5; padding:10px; border-radius:5px; margin-bottom:10px;">
+                <p><strong>Total Facturas Seleccionadas:</strong> <strong id="compTotalDebt"
+                        style="font-size:1.2rem;">$0.00</strong></p>
+            </div>
+
+            <div class="table-container">
+                <table class="compact-table" id="compCreditsTable">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Fecha</th>
+                            <th>Origen</th>
+                            <th style="text-align:right;">Monto Orig.</th>
+                            <th style="text-align:right;">Saldo Disp.</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-success" style="margin-top:15px;" onclick="confirmManualCompensation()">✅ Aplicar
+                Compensación</button>
+        </div>
+    </div>
+
+    <div id="modalInvoiceSort" class="modal">
+        <div class="modal-content" style="max-width: 550px;">
+            <span class="close-btn" onclick="closeModal('modalInvoiceSort')">&times;</span>
+            <h3 style="color:#0d47a1;">🔃 Ordenamiento Personalizado</h3>
+            <p style="font-size:0.85rem; color:#666; margin-bottom: 15px;">Agregue niveles de ordenamiento. El sistema
+                ordenará primero por el Nivel 1, luego por el Nivel 2, etc.</p>
+
+            <div id="sortCriteriaContainer" style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;">
+            </div>
+
+            <button class="btn btn-sm btn-sec" onclick="addSortCriterion()"
+                style="width:100%; border:1px dashed #ccc; background:#f9f9f9; color:#333;">+ Agregar Nivel de
+                Orden</button>
+
+            <hr style="margin:15px 0;">
+            <div style="display:flex; justify-content:space-between; gap:10px;">
+                <button class="btn btn-danger" onclick="clearInvoiceSort()">Limpiar Orden</button>
+                <button class="btn btn-primary" onclick="applyInvoiceSort()">✅ Aplicar Orden</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalHistorySort" class="modal">
+        <div class="modal-content" style="max-width: 550px;">
+            <span class="close-btn" onclick="closeModal('modalHistorySort')">&times;</span>
+            <h3 style="color:#0d47a1;">🔃 Ordenar Historial</h3>
+            <p style="font-size:0.85rem; color:#666; margin-bottom: 15px;">Las OPs se ordenarán respetando su relación
+                con las compensaciones que tengan adentro.</p>
+
+            <div id="historySortCriteriaContainer"
+                style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;">
+            </div>
+
+            <button class="btn btn-sm btn-sec" onclick="addHistorySortCriterion()"
+                style="width:100%; border:1px dashed #ccc; background:#f9f9f9; color:#333;">+ Agregar Nivel de
+                Orden</button>
+
+            <hr style="margin:15px 0;">
+            <div style="display:flex; justify-content:space-between; gap:10px;">
+                <button class="btn btn-danger" onclick="clearHistorySort()">Limpiar Orden</button>
+                <button class="btn btn-primary" onclick="applyHistorySort()">✅ Aplicar Orden</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalArcaTutorial" class="modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <span class="close-btn" onclick="closeModal('modalArcaTutorial')">&times;</span>
+            <h3 style="color:#2e7d32; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">🤖 ¿Cómo usar la
+                Sincronización con ARCA?</h3>
+
+            <p style="font-size:0.95rem; color:#444;">Para proteger tu privacidad, <b>nuestro sistema en la nube nunca
+                    te pedirá ni guardará tu Clave Fiscal</b>. En su lugar, utilizamos un "Agente Local" seguro que hace
+                el trabajo directamente desde tu computadora.</p>
+
+            <div style="background:#f5f5f5; padding:15px; border-radius:8px; margin-bottom:15px; text-align: left;">
+                <h4 style="color:#0d47a1; margin-top:0;">Pasos a seguir:</h4>
+                <ol style="margin-bottom:0; color:#333; line-height: 1.6;">
+                    <li><b>Descargá el Agente:</b> Hacé clic en "⬇️ Descargar Agente" (es un programa seguro). Te
+                        recomendamos guardarlo en tu Escritorio.</li>
+                    <li><b>Abrí el programa en tu PC:</b> Hacé doble clic en el archivo descargado. <i>(Si Windows te
+                            muestra una pantalla azul de advertencia, hacé clic en "Más información" y luego en
+                            "Ejecutar de todas formas").</i></li>
+                    <li><b>Cargá tus Claves:</b> En la ventanita del Agente, ingresá el CUIT de la empresa y la Clave
+                        Fiscal. Hacé clic en "Guardar Clave Local". <b>Tus claves quedan guardadas y encriptadas
+                            únicamente en tu disco duro.</b></li>
+                    <li><b>Minimizá la ventana:</b> Dejá el Agente abierto de fondo para que pueda "escuchar" a nuestra
+                        página web.</li>
+                    <li><b>¡Magia!:</b> Volvé a esta página y hacé clic en el botón verde <b>"📥 Importar desde
+                            ARCA"</b>. El sistema bajará los Excel y los procesará automáticamente.</li>
+                </ol>
+            </div>
+
+            <div
+                style="background:#fff3e0; padding:10px; border-radius:5px; font-size:0.85rem; color:#e65100; text-align: left;">
+                <b>💡 Tip:</b> Solo tenés que cargar las claves la primera vez. Si configuraste este Agente Local para
+                que inicie con Windows, el programa ya estará funcionando silenciosamente en segundo plano. ¡Solo tenés
+                que entrar al sistema web y presionar importar!
+            </div>
+
+            <button class="btn btn-primary" style="margin-top:20px; width:100%;"
+                onclick="closeModal('modalArcaTutorial')">Entendido</button>
+        </div>
+    </div>
+
+</body>
+
+</html>
